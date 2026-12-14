@@ -73,7 +73,7 @@ function Index({ transports, locale }: Props) {
                                                     className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500"
                                                 />
                                                 <span className="absolute top-4 left-4 z-10 px-3 py-1.5 text-xs font-bold tracking-widest uppercase rounded bg-gold text-white">
-                                                    {item.capacity} {t('transports.seats')}
+                                                    {t('transports.seats', { count: item.capacity })}
                                                 </span>
                                             </div>
 
@@ -93,7 +93,7 @@ function Index({ transports, locale }: Props) {
                                                         {item.capacity && (
                                                             <div>
                                                                 <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-1">
-                                                                    Seats
+                                                                    {t('transports.capacity')}
                                                                 </p>
                                                                 <p className="font-semibold text-navy text-base">
                                                                     {item.capacity}
@@ -103,7 +103,7 @@ function Index({ transports, locale }: Props) {
                                                         {item.height && (
                                                             <div>
                                                                 <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-1">
-                                                                    Height
+                                                                    {t('transports.height')}
                                                                 </p>
                                                                 <p className="font-semibold text-navy text-base">
                                                                     {item.height}m
@@ -113,7 +113,7 @@ function Index({ transports, locale }: Props) {
                                                         {item.length && (
                                                             <div>
                                                                 <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-1">
-                                                                    Length
+                                                                    {t('transports.length')}
                                                                 </p>
                                                                 <p className="font-semibold text-navy text-base">
                                                                     {item.length}m
