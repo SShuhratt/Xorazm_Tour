@@ -21,7 +21,7 @@
         "destinations": "Yo'nalishlar",
         "destinations_sub": "O'zbekistonning tarixiy vohalari",
         "view_all": "Barchasi",
-        "explore_city": "Kashf etish",
+        "explore_city": "Shaharni ko'rish",
         "view_tour": "Batafsil",
         "festival_details": "Batafsil",
         "curated": "Tanlangan sayohatlar",
@@ -55,7 +55,7 @@
     "cities": {
         "title": "Shaharlar",
         "subtitle": "Kashf etilishni kutayotgan qadimiy shaharlar",
-        "explore": "Kashf etish",
+        "explore": "Shaharni ko'rish",
         "historical_center": "Tarixiy markaz",
         "adventures_in": "{name}dagi sarguzashtlar",
         "location": "Joylashuv koordinatalari"
@@ -117,7 +117,7 @@
         "highlight_support_label": "Mahalliy koordinator yordami",
         "cta_title": "Xorazmni kashf etishga tayyormisiz?",
         "cta_subtitle": "Tajribali gidlarimiz va saralangan turlarimiz bilan qadimiy Xorazm mo'jizalari bo'ylab sayohatingizni boshlang.",
-        "explore_tours": "Turlarni kashf etish",
+        "explore_tours": "Turlarni ko'rish",
         "get_in_touch": "Biz bilan bog'lanish"
     },
     "contact": {
@@ -208,7 +208,7 @@
         "festival": "Festival",
         "hotel": "Mehmonxona",
         "tour": "Tur",
-        "explore_city": "Kashf etish",
+        "explore_city": "Shaharni ko'rish",
         "view_festival": "Batafsil",
         "view_hotel": "Batafsil",
         "book_tour": "Band qilish",

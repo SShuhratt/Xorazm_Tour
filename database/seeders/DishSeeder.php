@@ -15,7 +15,7 @@ class DishSeeder extends Seeder
             'xorazm' => [
                 'origin_region' => 'xorazm',
                 'category' => 'Xamirli taom',
-                'image' => 'XT_content/national-dishes/photo_2025-12-31_23-16-34.jpg',
+                'image' => 'XT_content/national-dishes/xorazm_shivit_osh.jpg',
                 'translations' => [
                     'uz' => [
                         'name' => "Shivit-Osh (Xiva Lag'moni)",
@@ -83,7 +83,7 @@ class DishSeeder extends Seeder
             'tashkent' => [
                 'origin_region' => 'tashkent',
                 'category' => 'Guruchli taom (Osh)',
-                'image' => 'XT_content/national-dishes/photo_2025-12-31_23-16-31.jpg',
+                'image' => 'XT_content/national-dishes/tashkent_toy_palov.jpg',
                 'translations' => [
                     'uz' => [
                         'name' => "Toshkent To'y Palovi",
@@ -117,7 +117,7 @@ class DishSeeder extends Seeder
             'samarkand' => [
                 'origin_region' => 'samarkand',
                 'category' => 'Guruchli taom (Osh)',
-                'image' => 'XT_content/national-dishes/photo_2025-12-31_23-16-31 (2).jpg',
+                'image' => 'XT_content/national-dishes/samarkand_palov.jpg',
                 'translations' => [
                     'uz' => [
                         'name' => 'Samarqand Bosma Palovi',
@@ -151,7 +151,7 @@ class DishSeeder extends Seeder
             'bukhara' => [
                 'origin_region' => 'bukhara',
                 'category' => 'Xamirli pishiriq',
-                'image' => 'XT_content/national-dishes/photo_2025-12-31_23-16-36.jpg',
+                'image' => 'XT_content/national-dishes/bukhara_olot_somsa.jpg',
                 'translations' => [
                     'uz' => [
                         'name' => 'Olot Somsasi',
@@ -485,7 +485,16 @@ class DishSeeder extends Seeder
             }
 
             if (!empty($dishData['image'])) {
-                Image::firstOrCreate(
+                Image::where('imageable_type', Dish::class)
+                    ->where('imageable_id', $dish->id)
+                    ->where(function ($q) {
+                        $q->where('is_main', true)
+                            ->orWhere('path', 'like', 'http%');
+                    })
+                    ->where('path', '!=', $dishData['image'])
+                    ->delete();
+
+                Image::updateOrCreate(
                     [
                         'imageable_type' => Dish::class,
                         'imageable_id' => $dish->id,

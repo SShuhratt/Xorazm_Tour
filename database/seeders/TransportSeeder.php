@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Image;
 use App\Models\Transport;
 use App\Models\TransportTranslation;
 use Illuminate\Database\Seeder;
@@ -70,23 +71,62 @@ class TransportSeeder extends Seeder
             ],
         ];
 
+        $transportImages = [
+            'sedan' => 'XT_content/transports/sedan.jpg',
+            'minivan' => 'XT_content/transports/minivan.jpg',
+            'minibus' => 'XT_content/transports/minibus.jpg',
+            'tourist-bus' => 'XT_content/transports/tourist_bus.jpg',
+            'afrosiyob-train' => 'XT_content/transports/afrosiyob_train.jpg',
+            'domestic-flight' => 'XT_content/transports/domestic_flight.jpg',
+        ];
+
         foreach ($transports as $slug => $data) {
-            $transport = Transport::create([
-                'slug' => $slug,
-                'status' => true,
-                'capacity' => $data['capacity'],
-                'height' => $data['size'][0],
-                'width' => $data['size'][1],
-                'length' => $data['size'][2],
-            ]);
+            $transport = Transport::updateOrCreate(
+                ['slug' => $slug],
+                [
+                    'status' => true,
+                    'capacity' => $data['capacity'],
+                    'height' => $data['size'][0],
+                    'width' => $data['size'][1],
+                    'length' => $data['size'][2],
+                ]
+            );
 
             foreach ($data['translations'] as $locale => [$name, $desc]) {
-                TransportTranslation::create([
-                    'transport_id' => $transport->id,
-                    'locale' => $locale,
-                    'name' => $name,
-                    'description' => $desc,
-                ]);
+                TransportTranslation::updateOrCreate(
+                    ['transport_id' => $transport->id, 'locale' => $locale],
+                    [
+                        'name' => $name,
+                        'description' => $desc,
+                    ]
+                );
+            }
+
+            if (isset($transportImages[$slug])) {
+                $path = $transportImages[$slug];
+                Image::where('imageable_type', Transport::class)
+                    ->where('imageable_id', $transport->id)
+                    ->where('path', '!=', $path)
+                    ->delete();
+
+                $img = Image::updateOrCreate(
+                    [
+                        'imageable_type' => Transport::class,
+                        'imageable_id' => $transport->id,
+                        'path' => $path,
+                    ],
+                    [
+                        'is_main' => true,
+                        'order' => 1,
+                    ]
+                );
+
+                foreach ($data['translations'] as $locale => [$name, $desc]) {
+                    $img->translations()->updateOrCreate(
+                        ['locale' => $locale],
+                        ['alt' => $name . ' — Uzbekistan']
+                    );
+                }
             }
         }
     }

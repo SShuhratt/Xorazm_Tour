@@ -47,6 +47,10 @@ class ImageSeeder extends Seeder
 
     protected function createImages($item, $prefix, $locales)
     {
+        if ($item->images()->exists()) {
+            return;
+        }
+
         $images = $this->getImagesForItem($item, $prefix);
         if (empty($images)) return;
 
@@ -104,6 +108,46 @@ class ImageSeeder extends Seeder
     protected function getImagesForItem($item, $prefix)
     {
         $curatedImages = [
+            'city' => [
+                'tashkent' => [
+                    'XT_content/toshkent/photos/photo_2025-12-31_23-17-37.jpg',
+                ],
+                'shakhrisabz' => [
+                    'XT_content/cities/shakhrisabz.jpg',
+                ],
+                'termez' => [
+                    'XT_content/cities/termez.jpg',
+                ],
+                'kokand' => [
+                    'XT_content/cities/kokand.jpg',
+                ],
+                'margilan' => [
+                    'XT_content/cities/margilan.jpg',
+                ],
+                'nukus' => [
+                    'XT_content/cities/nukus.jpg',
+                ],
+            ],
+            'transport' => [
+                'sedan' => [
+                    'XT_content/transports/sedan.jpg',
+                ],
+                'minivan' => [
+                    'XT_content/transports/minivan.jpg',
+                ],
+                'minibus' => [
+                    'XT_content/transports/minibus.jpg',
+                ],
+                'tourist-bus' => [
+                    'XT_content/transports/tourist_bus.jpg',
+                ],
+                'afrosiyob-train' => [
+                    'XT_content/transports/afrosiyob_train.jpg',
+                ],
+                'domestic-flight' => [
+                    'XT_content/transports/domestic_flight.jpg',
+                ],
+            ],
             'tour' => [
                 'classic-uzbekistan' => [
                     'XT_content/samarkand/photos/samarkand2.jpg',
@@ -185,11 +229,11 @@ class ImageSeeder extends Seeder
                     'XT_content/toshkent/photos/photo_2025-12-31_23-17-37.jpg',
                 ],
                 'tashkent-food-festival' => [
-                    'XT_content/national-dishes/photo_2025-12-31_23-16-31.jpg',
-                    'XT_content/national-dishes/photo_2025-12-31_23-16-31 (2).jpg',
+                    'XT_content/national-dishes/tashkent_toy_palov.jpg',
+                    'XT_content/national-dishes/samarkand_palov.jpg',
                     'XT_content/national-dishes/photo_2025-12-31_23-16-38.jpg',
-                    'XT_content/national-dishes/photo_2025-12-31_23-16-36.jpg',
-                    'XT_content/national-dishes/photo_2025-12-31_23-16-34.jpg',
+                    'XT_content/national-dishes/bukhara_olot_somsa.jpg',
+                    'XT_content/national-dishes/xorazm_shivit_osh.jpg',
                 ],
             ],
         ];

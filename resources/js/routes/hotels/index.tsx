@@ -25,9 +25,9 @@ const heroTitles = {
 };
 
 const heroSubtitles = {
-    en: "A curated catalog of prestigious hotels in Khorezm with transparent pricing and standard room categories matching centuries of hospitality.",
-    ru: "Каталог престижных отелей Хорезма с прозрачными ценами по категориям номеров и многовековыми традициями гостеприимства.",
-    uz: "Xorazm vohasining asriy an'analariga mos, vetted va xonalar toifasi bo'yicha shaffof narxlarga ega nufuzli mehmonxonalar katalogi."
+    en: "A curated catalog of prestigious hotels in Uzbekistan with transparent pricing and standard room categories matching centuries of hospitality.",
+    ru: "Каталог престижных отелей Узбекистана с прозрачными ценами по категориям номеров и многовековыми традициями гостеприимства.",
+    uz: "O'zbekistonning asriy mehmondo'stlik an'analariga mos, ishonchli va xonalar toifasi bo'yicha shaffof narxlarga ega nufuzli mehmonxonalar katalogi."
 };
 
 function HotelsIndex({ hotels, locale }: Props) {
@@ -178,10 +178,10 @@ function HotelsIndex({ hotels, locale }: Props) {
                                                     </div>
                                                     <Link 
                                                         href={`/${locale}/hotels/${hotel.slug}`}
-                                                        className="btn btn-primary"
-                                                        style={{ padding: '0.5rem 1.2rem', fontSize: '0.75rem' }}
+                                                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-turquoise text-white text-xs font-bold uppercase tracking-wider hover:bg-turquoise-light shadow-sm hover:shadow transition-all"
                                                     >
-                                                        {locale === 'ru' ? 'Детали' : locale === 'uz' ? 'Batafsil' : 'Details'}
+                                                        <span>{locale === 'ru' ? 'Детали' : locale === 'uz' ? 'Batafsil' : 'Details'}</span>
+                                                        <ArrowRight className="w-3.5 h-3.5" />
                                                     </Link>
                                                 </div>
                                             </div>

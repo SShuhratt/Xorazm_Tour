@@ -80,6 +80,11 @@ function Show({ city }: Props) {
                     <h1 className="font-serif text-white mb-4 text-4xl md:text-5xl drop-shadow-md">
                         {translation?.name || city.slug}
                     </h1>
+                    {translation?.description && (
+                        <p className="text-gray-200/95 text-base md:text-lg max-w-3xl leading-relaxed font-sans">
+                            {translation.description}
+                        </p>
+                    )}
                 </div>
             </section>
 

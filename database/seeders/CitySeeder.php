@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\City;
 use App\Models\CityTranslation;
+use App\Models\Image;
 use Illuminate\Database\Seeder;
 
 class CitySeeder extends Seeder
@@ -19,7 +20,7 @@ class CitySeeder extends Seeder
                 'translations' => [
                     'en' => [
                         'name' => 'Khiva',
-                        'description' => 'Ancient city and open-air museum of Central Asia.',
+                        'description' => 'Over 2,500 years old in the Khorezm oasis along the Amu Darya delta, Khiva preserves the walled inner city of Ichan-Kala intact with blue-tiled minarets, royal palaces, and medieval caravanserais.',
                         'era' => 'X-XIX Centuries',
                         'heritage_status' => 'UNESCO World Heritage',
                         'recommended_time' => '2-3 Days Visit',
@@ -49,7 +50,7 @@ class CitySeeder extends Seeder
                     ],
                     'ru' => [
                         'name' => 'Хива',
-                        'description' => 'Древний город и музей под открытым небом.',
+                        'description' => 'Древний оазисный город в низовьях Амударьи с более чем 2500-летней историей. Внутренняя крепость Ичан-Кала сохранила подлинные минареты, ханские дворцы и средневековые медресе.',
                         'era' => 'X-XIX Века',
                         'heritage_status' => 'Наследие ЮНЕСКО',
                         'recommended_time' => '2-3 Дня',
@@ -79,7 +80,7 @@ class CitySeeder extends Seeder
                     ],
                     'uz' => [
                         'name' => 'Xiva',
-                        'description' => 'Markaziy Osiyodagi qadimiy ochiq osmon ostidagi muzey shahar.',
+                        'description' => '2500 yildan ortiq tarixga ega Xorazm vohasining gavhari. Uning ichki Ichan-Qal’a majmuasi ko‘hna minoralar, xon saroylari va madrasalari bilan ochiq osmon ostidagi noyob muzey shahar sanaladi.',
                         'era' => 'X-XIX Asrlar',
                         'heritage_status' => 'YUNESKO Merosi',
                         'recommended_time' => '2-3 Kunlik Ziyorat',
@@ -114,7 +115,7 @@ class CitySeeder extends Seeder
                 'translations' => [
                     'en' => [
                         'name' => 'Samarkand',
-                        'description' => 'Historic Silk Road city with rich architecture.',
+                        'description' => 'Cradle of the Timurid Renaissance in the Zarafshan valley, Samarkand dazzles visitors with the monumental Registan Square, the azure-domed Gur-e-Amir Mausoleum, and centuries-old Silk Road observatories.',
                         'era' => 'XV-XVII Centuries',
                         'heritage_status' => 'UNESCO World Heritage',
                         'recommended_time' => '2-3 Days Visit',
@@ -144,7 +145,7 @@ class CitySeeder extends Seeder
                     ],
                     'ru' => [
                         'name' => 'Самарканд',
-                        'description' => 'Исторический город Великого Шелкового пути.',
+                        'description' => 'Жемчужина эпохи Тимуридов в долине Зеравшана и ключевой перекресток Великого Шелкового пути, знаменитый величественной площадью Регистан, мавзолеем Гур-Эмир и некрополем Шахи-Зинда.',
                         'era' => 'XV-XVII Века',
                         'heritage_status' => 'Наследие ЮНЕСКО',
                         'recommended_time' => '2-3 Дня',
@@ -174,7 +175,7 @@ class CitySeeder extends Seeder
                     ],
                     'uz' => [
                         'name' => 'Samarqand',
-                        'description' => 'Buyuk Ipak yo‘lining tarixiy shahri.',
+                        'description' => 'Zarafshon vodiysida joylashgan Temuriylar uyg‘onish davrining markazi va Buyuk Ipak yo‘lining bosh chorrahasi. Shahar Registon maydoni, Go‘ri Amir va Shohi Zinda majmualari bilan dunyoga mashhur.',
                         'era' => 'XV-XVII Asrlar',
                         'heritage_status' => 'YUNESKO Merosi',
                         'recommended_time' => '2-3 Kunlik Ziyorat',
@@ -209,7 +210,7 @@ class CitySeeder extends Seeder
                 'translations' => [
                     'en' => [
                         'name' => 'Bukhara',
-                        'description' => 'Well-preserved medieval city of Uzbekistan.',
+                        'description' => 'Long renowned as a center of Islamic scholarship, science, and Silk Road trade, Bukhara’s historic quarter unites the towering Kalon Minaret, trading domes, and the royal Ark Citadel.',
                         'era' => 'V-XX Centuries',
                         'heritage_status' => 'UNESCO World Heritage',
                         'recommended_time' => '2-3 Days Visit',
@@ -239,7 +240,7 @@ class CitySeeder extends Seeder
                     ],
                     'ru' => [
                         'name' => 'Бухара',
-                        'description' => 'Хорошо сохранившийся средневековый город.',
+                        'description' => 'Древний центр исламской науки, богословия и караванной торговли с более чем двумя тысячами памятников, включая минарет Калян, торговые купола и неприступную крепость Арк.',
                         'era' => 'V-XX Века',
                         'heritage_status' => 'Наследие ЮНЕСКО',
                         'recommended_time' => '2-3 Дня',
@@ -269,7 +270,7 @@ class CitySeeder extends Seeder
                     ],
                     'uz' => [
                         'name' => 'Buxoro',
-                        'description' => 'Yaxshi saqlangan o‘rta asr shahri.',
+                        'description' => 'Ilm-fan, madaniyat va karvon savdosining qadimiy markazi. Buxoroning tarixiy qismida Minorai Kalon, qadimiy savdo toqlari hamda amirlar qarorgohi bo‘lgan Ark qal’asi yaxlit saqlanib qolgan.',
                         'era' => 'V-XX Asrlar',
                         'heritage_status' => 'YUNESKO Merosi',
                         'recommended_time' => '2-3 Kunlik Ziyorat',
@@ -304,7 +305,7 @@ class CitySeeder extends Seeder
                 'translations' => [
                     'en' => [
                         'name' => 'Tashkent',
-                        'description' => 'Capital and largest city of Uzbekistan.',
+                        'description' => 'Capital of Uzbekistan at the foothills of the Chimgan mountains, Tashkent blends the ancient Chorsu Bazaar and Hazrati Imam ensemble with leafy boulevards, museums, and ornate metro stations.',
                         'era' => 'Modern & Ancient',
                         'heritage_status' => 'Capital City',
                         'recommended_time' => '1-2 Days Visit',
@@ -327,7 +328,7 @@ class CitySeeder extends Seeder
                     ],
                     'ru' => [
                         'name' => 'Ташкент',
-                        'description' => 'Столица и крупнейший город Узбекистана.',
+                        'description' => 'Современная столица Узбекистана с более чем двухтысячелетней историей, гармонично соединяющая древний комплекс Хазрет-Имам, восточный базар Чорсу, музеи и парковые проспекты.',
                         'era' => 'Современный и Древний',
                         'heritage_status' => 'Столица',
                         'recommended_time' => '1-2 Дня',
@@ -350,7 +351,7 @@ class CitySeeder extends Seeder
                     ],
                     'uz' => [
                         'name' => 'Toshkent',
-                        'description' => 'O‘zbekistonning poytaxti va eng yirik shahri.',
+                        'description' => 'O‘zbekistonning poytaxti va Markaziy Osiyoning yirik madaniy markazi. Qadimiy Hazrati Imom majmuasi va Chorsu bozori zamonaviy xiyobonlar hamda muzeylar bilan uyg‘unlashgan.',
                         'era' => 'Zamonaviy va Ko\'hna',
                         'heritage_status' => 'Poytaxt',
                         'recommended_time' => '1-2 Kunlik Ziyorat',
@@ -373,6 +374,385 @@ class CitySeeder extends Seeder
                     ],
                 ],
             ],
+            'shakhrisabz' => [
+                'coords' => [39.0578, 66.8342],
+                'translations' => [
+                    'en' => [
+                        'name' => 'Shakhrisabz',
+                        'description' => 'Situated south of the Zarafshan mountains in Kashkadarya, Shakhrisabz is the birthplace of Amir Temur and home to the colossal 14th-century Ak-Saray Palace ruins and Timurid mausoleums.',
+                        'era' => 'XIV-XVI Centuries',
+                        'heritage_status' => 'UNESCO World Heritage',
+                        'recommended_time' => '1 Day Visit',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Ak-Saray Palace Ruins',
+                                'description' => 'Built between 1380 and 1404 as Amir Temur’s grand summer palace, its surviving 38-meter tiled entrance pylons showcase bold Timurid scale and intricate mosaic calligraphy.',
+                                'image' => '/XT_content/cities/shakhrisabz.jpg',
+                                'time' => '1380',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Dorut Tilovat & Kok Gumbaz Mosque',
+                                'description' => 'A serene Timurid memorial ensemble erected by Ulugh Beg in the 1430s, featuring the blue dome of the Kok Gumbaz Friday Mosque and ancestral tombs.',
+                                'image' => '/XT_content/cities/shakhrisabz.jpg',
+                                'time' => '1435',
+                            ],
+                        ],
+                    ],
+                    'ru' => [
+                        'name' => 'Шахрисабз',
+                        'description' => 'Родина великого полководца Амира Тимура в Кашкадарьинском оазисе, известная грандиозными руинами дворца Ак-Сарай, мечетью Кок-Гумбаз и ансамблем Дорут-Тиловат.',
+                        'era' => 'XIV-XVI Века',
+                        'heritage_status' => 'Наследие ЮНЕСКО',
+                        'recommended_time' => '1 День',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Дворец Ак-Сарай',
+                                'description' => 'Возведенная в 1380-1404 годах загородная резиденция Амира Тимура, чьи уцелевшие 38-метровые пилоны портала поражают мозаичной отделкой.',
+                                'image' => '/XT_content/cities/shakhrisabz.jpg',
+                                'time' => '1380',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Ансамбль Дорут-Тиловат',
+                                'description' => 'Духовный и мемориальный комплекс эпохи Улугбека с соборной мечетью Кок-Гумбаз, увенчанной высоким голубым куполом.',
+                                'image' => '/XT_content/cities/shakhrisabz.jpg',
+                                'time' => '1435',
+                            ],
+                        ],
+                    ],
+                    'uz' => [
+                        'name' => 'Shahrisabz',
+                        'description' => 'Qashqadaryo vohasida joylashgan Shahrisabz — Sohibqiron Amir Temurning ona shahri bo‘lib, XIV asr oxirida qurilgan mahobatli Oqsaroy qarorgohi hamda Dorut Tilovat majmuasi bilan mashhur.',
+                        'era' => 'XIV-XVI Asrlar',
+                        'heritage_status' => 'YUNESKO Merosi',
+                        'recommended_time' => '1 Kunlik Ziyorat',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Oqsaroy majmuasi',
+                                'description' => '1380-1404-yillarda Amir Temur farmoni bilan bunyod etilgan muhtasham saroyning saqlanib qolgan peshtoqlari Temuriylar me’morchiligining qudratini namoyon etadi.',
+                                'image' => '/XT_content/cities/shakhrisabz.jpg',
+                                'time' => '1380',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Dorut Tilovat va Ko‘k Gumbaz',
+                                'description' => '1435-yilda Mirzo Ulug‘bek tomonidan barpo etilgan jome masjidi va tarixiy maqbaralardan iborat yodgorlik majmuasi.',
+                                'image' => '/XT_content/cities/shakhrisabz.jpg',
+                                'time' => '1435',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'termez' => [
+                'coords' => [37.2242, 67.2783],
+                'translations' => [
+                    'en' => [
+                        'name' => 'Termez',
+                        'description' => 'Standing at the southern crossroads of Central Asia along the Amu Darya river, Termez unites Greco-Bactrian and Kushan Buddhist sanctuaries with the 10th-century Sultan Saodat necropolis.',
+                        'era' => 'III BC - XVII AD',
+                        'heritage_status' => 'Silk Road Archaeological Hub',
+                        'recommended_time' => '1-2 Days Visit',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Sultan Saodat Ensemble',
+                                'description' => 'Built between the 10th and 17th centuries, this brick architectural ensemble of domed mausoleums and pointed portals is one of southern Uzbekistan’s finest Islamic shrines.',
+                                'image' => '/XT_content/cities/termez.jpg',
+                                'time' => 'X-XVII C.',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Fayaz Tepe & Kirk Kiz Fortress',
+                                'description' => 'Excavated 1st–3rd century Kushan Buddhist monastery ruins alongside an enigmatic baked-brick caravanserai palace overlooking the ancient Oxus corridor.',
+                                'image' => '/XT_content/cities/termez.jpg',
+                                'time' => 'I-X C.',
+                            ],
+                        ],
+                    ],
+                    'ru' => [
+                        'name' => 'Термез',
+                        'description' => 'Южные ворота Узбекистана на берегу Амударьи, где сохранились уникальные буддийские монастыри Кушанской эпохи и знаменитый мемориальный ансамбль Султан-Саодат.',
+                        'era' => 'III в. до н.э. - XVII в.',
+                        'heritage_status' => 'Археологический Центр',
+                        'recommended_time' => '1-2 Дня',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Комплекс Султан-Саодат',
+                                'description' => 'Ансамбль купольных мавзолеев и стрельчатых порталов из жженого кирпича, возводившийся с X по XVII век на пути великих паломников.',
+                                'image' => '/XT_content/cities/termez.jpg',
+                                'time' => 'X-XVII вв.',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Фаяз-Тепе и крепость Кырк-Кыз',
+                                'description' => 'Руины буддийского храмового комплекса I-III веков и средневековая загородная резиденция из сырцового кирпича.',
+                                'image' => '/XT_content/cities/termez.jpg',
+                                'time' => 'I-X вв.',
+                            ],
+                        ],
+                    ],
+                    'uz' => [
+                        'name' => 'Termiz',
+                        'description' => 'Amudaryo bo‘yida joylashgan qadimiy Termiz Baqtriya, Kushon davri buddizm yodgorliklari hamda X-XVII asrlarga oid Sulton Saodat me’moriy majmuasi bilan tarixiy meros markazi hisoblanadi.',
+                        'era' => 'Mil.avv III - XVII Asrlar',
+                        'heritage_status' => 'Arxeologik Meros Shahri',
+                        'recommended_time' => '1-2 Kunlik Ziyorat',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Sulton Saodat majmuasi',
+                                'description' => 'X-XVII asrlarda pishiq g‘ishtdan barpo etilgan mahobatli maqbaralar va peshtoqlar ansambli O‘zbekistonning janubidagi eng muhim me’moriy yodgorlikdir.',
+                                'image' => '/XT_content/cities/termez.jpg',
+                                'time' => 'X-XVII A.',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Fayoztepa va Qirq Qiz qal’asi',
+                                'description' => 'Milodiy I-III asrlarga mansub Kushon buddizm ibodatxonasi xarobalari hamda o‘rta asrlar mudofaa inshooti.',
+                                'image' => '/XT_content/cities/termez.jpg',
+                                'time' => 'I-X A.',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'kokand' => [
+                'coords' => [40.5286, 70.9425],
+                'translations' => [
+                    'en' => [
+                        'name' => 'Kokand',
+                        'description' => 'Former capital of the 18th–19th century Kokand Khanate in the Fergana Valley, celebrated for the vibrantly tiled Palace of Khudayar Khan, wood-carved mosques, and artisan crafts.',
+                        'era' => 'XVIII-XIX Centuries',
+                        'heritage_status' => 'Fergana Royal Capital',
+                        'recommended_time' => '1 Day Visit',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Palace of Khudayar Khan',
+                                'description' => 'Completed in 1871 on an elevated brick terrace, the Pearl of Kokand features seven courtyards, polychrome glazed facades, and carved walnut columns.',
+                                'image' => '/XT_content/cities/kokand.jpg',
+                                'time' => '1871',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Juma Mosque & Modari Khan Mausoleum',
+                                'description' => 'An architectural masterpiece supported by 98 intricately painted elm columns alongside the delicately tiled 1825 royal mausoleum.',
+                                'image' => '/XT_content/cities/kokand.jpg',
+                                'time' => '1816',
+                            ],
+                        ],
+                    ],
+                    'ru' => [
+                        'name' => 'Коканд',
+                        'description' => 'Столица Кокандского ханства XVIII-XIX веков в Ферганской долине, знаменитая полихромным дворцом Худояр-хана, резными айванами мечети Джума и традициями гончарства.',
+                        'era' => 'XVIII-XIX Века',
+                        'heritage_status' => 'Столица Ханства',
+                        'recommended_time' => '1 День',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Дворец Худояр-хана',
+                                'description' => 'Построенный в 1871 году парадный ханский дворец с яркой разноцветной изразцовой облицовкой, семью дворами и расписными потолками.',
+                                'image' => '/XT_content/cities/kokand.jpg',
+                                'time' => '1871',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Мечеть Джума и Модари-хан',
+                                'description' => 'Соборная мечеть начала XIX века с залом на 98 резных деревянных колоннах и изящный мавзолей 1825 года.',
+                                'image' => '/XT_content/cities/kokand.jpg',
+                                'time' => '1816',
+                            ],
+                        ],
+                    ],
+                    'uz' => [
+                        'name' => 'Qo‘qon',
+                        'description' => 'Farg‘ona vodiysidagi XVIII-XIX asrlar Qo‘qon xonligining poytaxti. Rang-barang koshinlar bilan bezatilgan Xudoyorxon saroyi, o‘ymakor ustunli Jome masjidi va hunarmandchilik maktabi bilan tanilgan.',
+                        'era' => 'XVIII-XIX Asrlar',
+                        'heritage_status' => 'Tarixiy Xonlik Poytaxti',
+                        'recommended_time' => '1 Kunlik Ziyorat',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Xudoyorxon saroyi',
+                                'description' => '1871-yilda qurib bitkazilgan muhtasham saroy o‘zining serjilo sirlangan g‘ishtlari, baland peshtoqlari va naqshinkor shiplari bilan ajralib turadi.',
+                                'image' => '/XT_content/cities/kokand.jpg',
+                                'time' => '1871',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Jome masjidi va Modarixon maqbarasi',
+                                'description' => '98 ta naqshinkor yog‘och ustunga tayanib turuvchi keng ayvonli jome masjidi hamda XIX asr me’morchilik durdonasi.',
+                                'image' => '/XT_content/cities/kokand.jpg',
+                                'time' => '1816',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'margilan' => [
+                'coords' => [40.4711, 71.7247],
+                'translations' => [
+                    'en' => [
+                        'name' => 'Margilan',
+                        'description' => 'Uzbekistan’s historic silk-weaving capital in the Fergana Valley, famous for hand-loomed Khan-Atlas ikat fabrics at the Yodgorlik factory and the turquoise-domed Pir Siddiq architectural complex.',
+                        'era' => 'X-XIX Centuries',
+                        'heritage_status' => 'UNESCO Silk Craft Heritage',
+                        'recommended_time' => '1 Day Visit',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Pir Siddiq Complex',
+                                'description' => 'An 18th-century ensemble known locally as Kaptarlik, featuring a turquoise-domed mausoleum, mosque, minaret, and traditional Fergana brick masonry.',
+                                'image' => '/XT_content/cities/margilan.jpg',
+                                'time' => 'XVIII C.',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Yodgorlik Silk Factory & Said Ahmad-Khoja Madrasa',
+                                'description' => 'Artisan workshops preserving natural-dye silk ikat weaving alongside a 19th-century madrasa filled with master craft studios.',
+                                'image' => '/XT_content/cities/margilan.jpg',
+                                'time' => 'XIX C.',
+                            ],
+                        ],
+                    ],
+                    'ru' => [
+                        'name' => 'Маргилан',
+                        'description' => 'Историческая столица узбекского шелкоткачества в Ферганской долине, прославленная ручным производством иката на фабрике «Ёдгорлик» и старинным комплексом Пир-Сиддик.',
+                        'era' => 'X-XIX Века',
+                        'heritage_status' => 'Центр Шелкоткачества ЮНЕСКО',
+                        'recommended_time' => '1 День',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Комплекс Пир-Сиддик',
+                                'description' => 'Архитектурный ансамль XVIII века с бирюзовым куполом мавзолея, мечетью и уютным внутренним двориком.',
+                                'image' => '/XT_content/cities/margilan.jpg',
+                                'time' => 'XVIII в.',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Шелковая фабрика «Ёдгорлик» и медресе Саида Ахмад-Ходжи',
+                                'description' => 'Живой центр ремесел, где вручную красят и ткут традиционный шелк хан-атлас и адрас по древним технологиям.',
+                                'image' => '/XT_content/cities/margilan.jpg',
+                                'time' => 'XIX в.',
+                            ],
+                        ],
+                    ],
+                    'uz' => [
+                        'name' => 'Marg‘ilon',
+                        'description' => 'O‘zbekiston ipakchilik san’atining qadimiy beshigi. Shahar «Yodgorlik» fabrikasida qo‘lda to‘qiladigan xonatlas va adras matolari hamda XVIII asrga oid Pir Siddiq majmuasi bilan mashhur.',
+                        'era' => 'X-XIX Asrlar',
+                        'heritage_status' => 'YUNESKO Hunarmandchilik Merosi',
+                        'recommended_time' => '1 Kunlik Ziyorat',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Pir Siddiq majmuasi',
+                                'description' => 'XVIII asrda barpo etilgan, moviy gumbazli maqbara, masjid va an’anaviy Farg‘ona me’morchiligi uslubidagi majmua.',
+                                'image' => '/XT_content/cities/margilan.jpg',
+                                'time' => 'XVIII A.',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Yodgorlik ipak fabrikasi va Said Ahmadxo‘ja madrasasi',
+                                'description' => 'Tabiiy bo‘yoqlar yordamida qo‘lda xonatlas to‘qish an’analari asrab-avaylab kelinayotgan mashhur hunarmandchilik maskani.',
+                                'image' => '/XT_content/cities/margilan.jpg',
+                                'time' => 'XIX A.',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+            'nukus' => [
+                'coords' => [42.4619, 59.6166],
+                'translations' => [
+                    'en' => [
+                        'name' => 'Nukus & Ancient Fortresses',
+                        'description' => 'Capital of Karakalpakstan and gateway to the ancient desert fortresses of Khorezm—Ayaz-Kala and Toprak-Kala—as well as the world-famous Savitsky Museum of Avant-Garde Art.',
+                        'era' => 'IV BC - XX AD',
+                        'heritage_status' => 'Desert Castles & Art Capital',
+                        'recommended_time' => '1-2 Days Visit',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Ayaz-Kala & Toprak-Kala Fortresses',
+                                'description' => 'Dramatic mud-brick citadels rising above the Kyzylkum Desert from the 4th century BC to 4th century AD along ancient Khorezm’s frontier.',
+                                'image' => '/XT_content/cities/nukus.jpg',
+                                'time' => 'IV BC - IV AD',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Savitsky Museum & Mizdakhan Necropolis',
+                                'description' => 'Houses one of the largest collections of Russian Avant-Garde and Karakalpak folk art near the centuries-old Mizdakhan hilltop shrine.',
+                                'image' => '/XT_content/cities/nukus.jpg',
+                                'time' => 'XI-XX C.',
+                            ],
+                        ],
+                    ],
+                    'ru' => [
+                        'name' => 'Нукус и Древние Крепости',
+                        'description' => 'Столица Каракалпакстана и отправная точка к пустынным крепостям древнего Хорезма — Аяз-Кала и Топрак-Кала, знаменитая также всемирно известным музеем искусств имени И. В. Савицкого.',
+                        'era' => 'IV в. до н.э. - XX в.',
+                        'heritage_status' => 'Музей Авангарда и Крепости Хорезма',
+                        'recommended_time' => '1-2 Дня',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Крепости Аяз-Кала и Топрак-Кала',
+                                'description' => 'Монументальные глинобитные цитадели древнего Хорезма, возвышающиеся посреди пустыни Кызылкум со времен античности.',
+                                'image' => '/XT_content/cities/nukus.jpg',
+                                'time' => 'IV в. до н.э.',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Музей Савицкого и некрополь Миздакхан',
+                                'description' => 'Уникальное собрание искусства русского авангарда и каракалпакской культуры рядом с древним священным холмом Миздакхан.',
+                                'image' => '/XT_content/cities/nukus.jpg',
+                                'time' => 'XI-XX вв.',
+                            ],
+                        ],
+                    ],
+                    'uz' => [
+                        'name' => 'Nukus va Qadimiy Qal’alar',
+                        'description' => 'Qoraqalpog‘iston poytaxti hamda Qizilqum sahrosidagi qadimiy Xorazm qal’alari — Ayozqal’a va Tuproqqal’aga, shuningdek dunyoga mashhur Savitskiy san’at muzeyiga olib boruvchi darvoza.',
+                        'era' => 'Mil.avv IV - XX Asrlar',
+                        'heritage_status' => 'Cho‘l Qal’alari va Muzey Markazi',
+                        'recommended_time' => '1-2 Kunlik Ziyorat',
+                        'highlights' => [
+                            [
+                                'id' => 1,
+                                'title' => 'Ayozqal’a va Tuproqqal’a yodgorliklari',
+                                'description' => 'Miloddan avvalgi IV asrdan milodiy IV asrgacha bo‘lgan davrda Qizilqum bag‘rida barpo etilgan mahobatli antik Xorazm qo‘rg‘onlari.',
+                                'image' => '/XT_content/cities/nukus.jpg',
+                                'time' => 'Mil.avv IV A.',
+                            ],
+                            [
+                                'id' => 2,
+                                'title' => 'Savitskiy muzeyi va Mizdaxkon majmuasi',
+                                'description' => 'Noyob tasviriy san’at asarlari va Qoraqalpoq xalq amaliy san’ati to‘plamini saqlovchi muzey hamda ko‘hna Mizdaxkon yodgorligi.',
+                                'image' => '/XT_content/cities/nukus.jpg',
+                                'time' => 'XI-XX A.',
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $cityMainImages = [
+            'tashkent' => 'XT_content/toshkent/photos/photo_2025-12-31_23-17-37.jpg',
+            'shakhrisabz' => 'XT_content/cities/shakhrisabz.jpg',
+            'termez' => 'XT_content/cities/termez.jpg',
+            'kokand' => 'XT_content/cities/kokand.jpg',
+            'margilan' => 'XT_content/cities/margilan.jpg',
+            'nukus' => 'XT_content/cities/nukus.jpg',
         ];
 
         foreach ($cities as $slug => $data) {
@@ -397,6 +777,37 @@ class CitySeeder extends Seeder
                         'highlights'       => $trans['highlights'],
                     ]
                 );
+            }
+
+            if (isset($cityMainImages[$slug])) {
+                $path = $cityMainImages[$slug];
+                Image::where('imageable_type', City::class)
+                    ->where('imageable_id', $city->id)
+                    ->where(function ($q) {
+                        $q->where('is_main', true)
+                            ->orWhere('path', 'like', '%XT_content/other/%');
+                    })
+                    ->where('path', '!=', $path)
+                    ->delete();
+
+                $img = Image::updateOrCreate(
+                    [
+                        'imageable_type' => City::class,
+                        'imageable_id'   => $city->id,
+                        'path'           => $path,
+                    ],
+                    [
+                        'is_main' => true,
+                        'order'   => 1,
+                    ]
+                );
+
+                foreach (['en', 'ru', 'uz'] as $loc) {
+                    $img->translations()->updateOrCreate(
+                        ['locale' => $loc],
+                        ['alt' => ($data['translations'][$loc]['name'] ?? $slug) . ' — Uzbekistan']
+                    );
+                }
             }
         }
     }
