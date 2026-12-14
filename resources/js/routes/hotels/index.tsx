@@ -172,13 +172,13 @@ function HotelsIndex({ hotels, locale }: Props) {
                                                     {translation.description}
                                                 </p>
 
-                                                <div className="card-footer pt-4 border-t border-gold/10">
-                                                    <div className="card-price font-serif text-xl text-turquoise">
+                                                <div className="card-footer flex items-center justify-between gap-2 pt-4 border-t border-gold/10">
+                                                    <div className="card-price font-serif text-lg text-turquoise whitespace-nowrap tabular-nums">
                                                         ${startingPrice} <small className="text-gray-400 text-xs font-sans">/ {locale === 'ru' ? 'ночь' : locale === 'uz' ? 'tun' : 'night'}</small>
                                                     </div>
                                                     <Link 
                                                         href={`/${locale}/hotels/${hotel.slug}`}
-                                                        className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-md bg-turquoise text-white text-xs font-bold uppercase tracking-wider hover:bg-turquoise-light shadow-sm hover:shadow transition-all"
+                                                        className="shrink-0 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-md bg-turquoise text-white text-[11px] font-bold uppercase tracking-wider hover:bg-turquoise-light shadow-sm hover:shadow transition-all whitespace-nowrap"
                                                     >
                                                         <span>{locale === 'ru' ? 'Детали' : locale === 'uz' ? 'Batafsil' : 'Details'}</span>
                                                         <ArrowRight className="w-3.5 h-3.5" />

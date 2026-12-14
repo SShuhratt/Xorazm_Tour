@@ -15,7 +15,7 @@ function Index({ transports, locale }: Props) {
 
     return (
         <div className="min-h-screen bg-ivory">
-            <Head title="Our Fleet" />
+            <Head title={t('transports.title')} />
 
             {/* Hero Section */}
             <section className="relative bg-navy pt-32 pb-20 overflow-hidden">

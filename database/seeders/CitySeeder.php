@@ -674,7 +674,7 @@ class CitySeeder extends Seeder
                 'coords' => [42.4619, 59.6166],
                 'translations' => [
                     'en' => [
-                        'name' => 'Nukus & Ancient Fortresses',
+                        'name' => 'Nukus',
                         'description' => 'Capital of Karakalpakstan and gateway to the ancient desert fortresses of Khorezm—Ayaz-Kala and Toprak-Kala—as well as the world-famous Savitsky Museum of Avant-Garde Art.',
                         'era' => 'IV BC - XX AD',
                         'heritage_status' => 'Desert Castles & Art Capital',
@@ -697,7 +697,7 @@ class CitySeeder extends Seeder
                         ],
                     ],
                     'ru' => [
-                        'name' => 'Нукус и Древние Крепости',
+                        'name' => 'Нукус',
                         'description' => 'Столица Каракалпакстана и отправная точка к пустынным крепостям древнего Хорезма — Аяз-Кала и Топрак-Кала, знаменитая также всемирно известным музеем искусств имени И. В. Савицкого.',
                         'era' => 'IV в. до н.э. - XX в.',
                         'heritage_status' => 'Музей Авангарда и Крепости Хорезма',
@@ -720,7 +720,7 @@ class CitySeeder extends Seeder
                         ],
                     ],
                     'uz' => [
-                        'name' => 'Nukus va Qadimiy Qal’alar',
+                        'name' => 'Nukus',
                         'description' => 'Qoraqalpog‘iston poytaxti hamda Qizilqum sahrosidagi qadimiy Xorazm qal’alari — Ayozqal’a va Tuproqqal’aga, shuningdek dunyoga mashhur Savitskiy san’at muzeyiga olib boruvchi darvoza.',
                         'era' => 'Mil.avv IV - XX Asrlar',
                         'heritage_status' => 'Cho‘l Qal’alari va Muzey Markazi',
