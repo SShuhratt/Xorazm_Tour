@@ -51,8 +51,8 @@ export default function MainNavbar() {
         { href: `/${locale}/tours`, label: t('nav.tours'), icon: Compass },
         { href: `/${locale}/cities`, label: t('nav.cities'), icon: MapPin },
         { href: `/${locale}/festivals`, label: t('nav.festivals'), icon: CalendarDays },
-        { href: `/${locale}/hotels`, label: t('nav.hotels'), icon: Building2 },
-        { href: `/${locale}/dishes`, label: t('nav.dishes'), icon: Utensils },
+        { href: `/${locale}/hotels`, label: t('nav.hotels_short'), icon: Building2 },
+        { href: `/${locale}/dishes`, label: t('nav.dishes_short'), icon: Utensils },
     ];
 
     const drawerLinks = [
@@ -70,39 +70,48 @@ export default function MainNavbar() {
                 aria-label="Primary navigation"
                 className="fixed top-0 left-0 right-0 z-50 bg-navy/98 backdrop-blur-md shadow-lg border-b border-gold/20 transition-all duration-300"
             >
-                <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
-                    <div className="flex h-16 lg:h-20 items-center justify-between gap-2">
+                <div className="mx-auto max-w-[1440px] px-3 sm:px-5 lg:px-6">
+                    <div className="flex h-16 lg:h-20 items-center justify-between gap-2 xl:gap-4">
                         <Link
                             href={`/${locale}`}
-                            className="flex items-center gap-2 sm:gap-3 shrink-0"
+                            className="flex items-center gap-2 sm:gap-2.5 shrink-0"
                         >
                             <img
                                 src="/images/logo_transparent.png"
                                 alt="XORAZM TOUR AND TRAVELS Logo"
-                                className="h-11 sm:h-12 lg:h-16 w-auto object-contain py-1 shrink-0"
+                                className="h-11 sm:h-12 lg:h-12 xl:h-14 w-auto object-contain py-1 shrink-0"
                             />
                             <div className="flex flex-col font-serif font-bold tracking-wider leading-tight">
-                                <span className="text-white text-sm sm:text-base lg:text-lg whitespace-nowrap">
+                                <span className="text-white text-sm sm:text-base lg:text-sm xl:text-base whitespace-nowrap">
                                     XORAZM TOUR
                                 </span>
-                                <span className="text-gold text-[10px] sm:text-xs lg:text-sm whitespace-nowrap">
+                                <span className="text-gold text-[10px] sm:text-xs lg:text-[10px] xl:text-xs whitespace-nowrap">
                                     AND TRAVELS
                                 </span>
                             </div>
                         </Link>
 
-                        {/* Desktop Nav (previous spacing/typography, bounded so siblings are never overlapped) */}
-                        <div className="hidden lg:flex items-center gap-3 xl:gap-5 mx-3 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                            {navLinks.map((link) => (
-                                <Link
-                                    key={link.href}
-                                    href={link.href}
-                                    className="relative text-[11px] xl:text-xs font-bold uppercase tracking-[0.08em] xl:tracking-[0.12em] text-white/90 transition-colors duration-300 hover:text-gold py-2 group whitespace-nowrap shrink-0"
-                                >
-                                    {link.label}
-                                    <span className="absolute bottom-0 left-0 w-0 h-[2px] bg-gold transition-all duration-300 group-hover:w-full" />
-                                </Link>
-                            ))}
+                        {/* Desktop Nav: balanced spacing so all 8 localized labels fit cleanly without clipping */}
+                        <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-2.5 lg:gap-3 xl:gap-4 2xl:gap-5 mx-1 xl:mx-3">
+                            {navLinks.map((link) => {
+                                const active = isRouteActive(link.href);
+                                return (
+                                    <Link
+                                        key={link.href}
+                                        href={link.href}
+                                        className={`relative text-[10.5px] xl:text-xs font-bold uppercase tracking-[0.03em] xl:tracking-[0.06em] transition-colors duration-300 py-2 group whitespace-nowrap shrink-0 ${
+                                            active ? 'text-gold' : 'text-white/90 hover:text-gold'
+                                        }`}
+                                    >
+                                        {link.label}
+                                        <span
+                                            className={`absolute bottom-0 left-0 h-[2px] bg-gold transition-all duration-300 ${
+                                                active ? 'w-full' : 'w-0 group-hover:w-full'
+                                            }`}
+                                        />
+                                    </Link>
+                                );
+                            })}
                         </div>
 
                         {/* Right side: compact LanguageSwitcher + 3-line hamburger on mobile */}
@@ -162,12 +171,12 @@ export default function MainNavbar() {
                             <Link
                                 key={item.href}
                                 href={item.href}
-                                className={`flex flex-col items-center justify-center gap-1 px-1 transition-colors ${
+                                className={`flex flex-col items-center justify-center gap-1 px-0.5 transition-colors ${
                                     active ? 'text-gold' : 'text-white/75 hover:text-gold'
                                 }`}
                             >
                                 <Icon className={`w-5 h-5 shrink-0 ${active ? 'text-gold' : ''}`} />
-                                <span className="text-[10px] leading-tight font-semibold tracking-tight text-center line-clamp-1 w-full">
+                                <span className="text-[10px] leading-tight font-semibold tracking-tight text-center whitespace-nowrap">
                                     {item.label}
                                 </span>
                             </Link>

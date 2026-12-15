@@ -5,11 +5,13 @@
         "cities": "Города",
         "festivals": "Фестивали",
         "hotels": "Отели",
+        "hotels_short": "Отели",
         "transports": "Транспорт",
         "posts": "Статьи",
         "about": "О нас",
         "contact": "Контакты",
-        "dishes": "Национальные блюда"
+        "dishes": "Национальные блюда",
+        "dishes_short": "Блюда"
     },
     "hero": {
         "title": "Откройте Хорезм",

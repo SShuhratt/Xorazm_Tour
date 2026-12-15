@@ -5,11 +5,13 @@
         "cities": "Cities",
         "festivals": "Festivals",
         "hotels": "Hotels",
+        "hotels_short": "Hotels",
         "transports": "Transport",
         "posts": "Stories",
         "about": "About Us",
         "contact": "Contact",
-        "dishes": "National Dishes"
+        "dishes": "National Dishes",
+        "dishes_short": "Dishes"
     },
     "hero": {
         "title": "Discover Xorazm",

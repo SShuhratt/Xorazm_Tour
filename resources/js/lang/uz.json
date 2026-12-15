@@ -5,11 +5,13 @@
         "cities": "Shaharlar",
         "festivals": "Festivallar",
         "hotels": "Mehmonxonalar",
+        "hotels_short": "Mehmonxona",
         "transports": "Transport",
         "posts": "Maqolalar",
         "about": "Biz haqimizda",
         "contact": "Aloqa",
-        "dishes": "Milliy taomlar"
+        "dishes": "Milliy taomlar",
+        "dishes_short": "Taomlar"
     },
     "hero": {
         "title": "Xorazmni kashf eting",
