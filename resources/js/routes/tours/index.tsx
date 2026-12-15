@@ -122,22 +122,22 @@ function Index({ tours }: Props) {
                                         </div>
 
                                         {/* Card Body */}
-                                        <div className="p-3 sm:p-4 flex flex-col flex-grow justify-between gap-2.5 sm:gap-3 min-w-0">
+                                        <div className="p-3 sm:p-4 flex flex-col flex-grow justify-between gap-2 sm:gap-2.5 min-w-0">
                                             <div className="min-w-0">
                                                 <Link href={`/${locale}/tours/${tour.slug}`}>
-                                                    <h4 className="font-serif text-sm sm:text-base lg:text-[17px] text-navy group-hover:text-gold transition-colors duration-300 font-bold leading-snug line-clamp-2 min-h-[2.45rem] sm:min-h-[2.75rem]">
+                                                    <h4 className="font-serif text-[0.82rem] sm:text-[0.95rem] lg:text-[1.02rem] text-navy group-hover:text-gold transition-colors duration-300 font-bold leading-snug line-clamp-2 min-h-[2.3rem] sm:min-h-[2.6rem]">
                                                         {tr.title}
                                                     </h4>
                                                 </Link>
 
-                                                <p className="hidden sm:line-clamp-2 text-gray-600 text-xs leading-relaxed mt-1.5">
+                                                <p className="hidden sm:line-clamp-2 text-gray-600 text-[0.68rem] leading-relaxed mt-1.5">
                                                     {tr.description}
                                                 </p>
                                             </div>
 
-                                            <div className="space-y-2 sm:space-y-2.5">
+                                            <div className="space-y-2">
                                                 {/* Meta Parameter items */}
-                                                <div className="flex items-center justify-between gap-1.5 text-[11px] sm:text-xs text-gray-500 font-semibold tabular-nums">
+                                                <div className="flex items-center justify-between gap-1.5 text-[0.62rem] sm:text-[0.64rem] text-gray-500 font-semibold tabular-nums">
                                                     <div className="flex items-center gap-1 min-w-0">
                                                         <Clock className="w-3.5 h-3.5 text-gold shrink-0" />
                                                         <span className="truncate">
@@ -159,19 +159,19 @@ function Index({ tours }: Props) {
                                                 </div>
 
                                                 <div className="pt-2 border-t border-gold/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                                                    <div className="text-turquoise text-xs sm:text-xs font-semibold tabular-nums whitespace-nowrap">
+                                                    <div className="text-turquoise text-[0.62rem] sm:text-[0.64rem] font-semibold tabular-nums whitespace-nowrap">
                                                         {locale === 'ru' ? 'От' : locale === 'uz' ? 'Dan' : 'From'}{' '}
-                                                        <span className="font-serif text-base sm:text-lg font-bold">
+                                                        <span className="font-serif text-[0.9rem] sm:text-[0.95rem] font-bold">
                                                             ${tour.cost}
                                                         </span>
-                                                        <span className="text-gray-500 text-[10px] sm:text-[11px] font-normal">
+                                                        <span className="text-gray-500 text-[0.58rem] sm:text-[0.6rem] font-normal">
                                                             {' '}/{locale === 'ru' ? 'чел' : locale === 'uz' ? 'kishi' : 'p'}
                                                         </span>
                                                     </div>
 
                                                     <Link
                                                         href={`/${locale}/tours/${tour.slug}`}
-                                                        className="w-full sm:w-auto inline-flex items-center justify-center px-3 py-1.5 sm:py-1.5 bg-turquoise text-white text-[10px] sm:text-[11px] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300 whitespace-nowrap"
+                                                        className="w-full sm:w-auto inline-flex items-center justify-center px-3 py-1.5 bg-turquoise text-white text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300 whitespace-nowrap"
                                                     >
                                                         {locale === 'ru' ? 'Детали' : locale === 'uz' ? 'Batafsil' : 'Details'}
                                                     </Link>

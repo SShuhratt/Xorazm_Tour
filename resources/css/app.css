@@ -602,37 +602,7 @@ html {
     }
 }
 
-/* Explicit Brand Utilities for Tailwind override resilience */
-.bg-turquoise {
-    background-color: #0a7e8c !important;
-}
-.border-turquoise {
-    border-color: #0a7e8c !important;
-}
-.text-turquoise {
-    color: #0a7e8c !important;
-}
-.bg-turquoise-light {
-    background-color: #12a4b5 !important;
-}
-.text-gold {
-    color: #b8860b !important;
-}
-.border-gold {
-    border-color: #b8860b !important;
-}
-.bg-gold {
-    background-color: #b8860b !important;
-}
-.text-gold-muted {
-    color: #d4a574 !important;
-}
-.text-navy {
-    color: #0d1b2a !important;
-}
-.bg-navy {
-    background-color: #0d1b2a !important;
-}
+/* Brand colors are defined in @theme above so Tailwind hover/focus utilities work cleanly */
 
 /* Hotel Page UI Engine */
 .page-hero {
