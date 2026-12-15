@@ -119,19 +119,19 @@ function HotelsIndex({ hotels, locale }: Props) {
             <div className="islamic-border"></div>
 
             {/* Hotels Main Content */}
-            <section className="py-20 bg-cream">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-10">
-                    
-                    {/* Left Column: Hotels Grid */}
-                    <div className="flex-1 lg:w-3/4">
+            <section className="py-8 sm:py-12 bg-cream">
+                <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8 flex flex-col lg:flex-row gap-6 lg:gap-8">
+
+                    {/* Left Column: Compact Hotels Grid (2-col Mobile, 3-col beside sidebar Desktop) */}
+                    <div className="flex-1 lg:w-3/4 min-w-0">
                         {filteredHotels.length > 0 ? (
-                            <div className="grid-3">
+                            <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5">
                                 {filteredHotels.map((hotel, index) => {
                                     const translation = hotel.translations.find(transItem => transItem.locale === locale)
                                         || hotel.translations.find(transItem => transItem.locale === 'en')
                                         || hotel.translations[0];
-                                    const carouselImages = hotel.images 
-                                        ? hotel.images.slice(0, 3) 
+                                    const carouselImages = hotel.images
+                                        ? hotel.images.slice(0, 3)
                                         : (hotel.main_image ? [hotel.main_image] : []);
 
                                     const stars = Math.max(1, Math.min(5, Number(hotel.stars) || 4));
@@ -140,16 +140,17 @@ function HotelsIndex({ hotels, locale }: Props) {
                                     return (
                                         <motion.div
                                             key={hotel.id}
-                                            initial={{ opacity: 0, y: 20 }}
-                                            whileInView={{ opacity: 1, y: 0 }}
-                                            transition={{ delay: index * 0.05 }}
-                                            viewport={{ once: true }}
-                                            className="card"
+                                            initial={{ opacity: 0, y: 12 }}
+                                            animate={{ opacity: 1, y: 0 }}
+                                            transition={{ delay: Math.min(index, 7) * 0.04, duration: 0.3 }}
+                                            className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md border border-gold/25 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 min-w-0"
                                         >
                                             {/* Image Carousel Block */}
-                                            <div className="card-img relative">
-                                                <CardCarousel images={carouselImages} alt={translation.title} />
-                                                <div className="hotel-stars">
+                                            <div className="relative h-28 sm:h-36 overflow-hidden bg-navy/5 flex-shrink-0">
+                                                <Link href={`/${locale}/hotels/${hotel.slug}`} className="block w-full h-full">
+                                                    <CardCarousel images={carouselImages} alt={translation.title} heightClass="h-28 sm:h-36" />
+                                                </Link>
+                                                <div className="hotel-stars !top-2 !right-2 !text-[10px] sm:!text-xs !px-2 !py-0.5">
                                                     {[...Array(stars)].map((_, i) => (
                                                         <span key={i}>★</span>
                                                     ))}
@@ -157,31 +158,38 @@ function HotelsIndex({ hotels, locale }: Props) {
                                             </div>
 
                                             {/* Hotel Details Block */}
-                                            <div className="card-body">
-                                                <h4 className="font-serif text-navy font-bold leading-tight line-clamp-1 mb-2">
-                                                    {translation.title}
-                                                </h4>
-                                                <div className="hotel-location text-gray-500 text-xs flex items-center gap-1 mb-4">
-                                                    <MapPin className="h-3.5 w-3.5 text-gold flex-shrink-0" />
-                                                    <span className="truncate block max-w-full">
-                                                        {translation.address || 'Uzbekistan'}
-                                                    </span>
+                                            <div className="p-3 sm:p-4 flex flex-col flex-grow justify-between gap-2 sm:gap-2.5 min-w-0">
+                                                <div className="min-w-0">
+                                                    <Link href={`/${locale}/hotels/${hotel.slug}`}>
+                                                        <h4 className="font-serif text-[0.82rem] sm:text-[0.95rem] lg:text-[1.02rem] text-navy group-hover:text-gold font-bold leading-snug line-clamp-1 mb-1">
+                                                            {translation.title}
+                                                        </h4>
+                                                    </Link>
+                                                    <div className="text-gray-500 text-[0.6rem] sm:text-[0.62rem] flex items-center gap-1 mb-1.5 min-w-0">
+                                                        <MapPin className="h-3 w-3 text-gold flex-shrink-0" />
+                                                        <span className="truncate block">
+                                                            {translation.address || 'Uzbekistan'}
+                                                        </span>
+                                                    </div>
+
+                                                    <p className="hidden sm:line-clamp-2 text-gray-600 text-[0.68rem] leading-relaxed">
+                                                        {translation.description}
+                                                    </p>
                                                 </div>
 
-                                                <p className="text-gray-600 text-sm leading-relaxed mb-6 line-clamp-3">
-                                                    {translation.description}
-                                                </p>
-
-                                                <div className="card-footer flex items-center justify-between gap-2 pt-4 border-t border-gold/10">
-                                                    <div className="card-price font-serif text-lg text-turquoise whitespace-nowrap tabular-nums">
-                                                        ${startingPrice} <small className="text-gray-400 text-xs font-sans">/ {locale === 'ru' ? 'ночь' : locale === 'uz' ? 'tun' : 'night'}</small>
+                                                <div className="pt-2 border-t border-gold/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                                    <div className="font-serif text-[0.9rem] sm:text-[0.95rem] font-bold text-turquoise whitespace-nowrap tabular-nums">
+                                                        ${startingPrice}{' '}
+                                                        <small className="text-gray-400 text-[0.58rem] sm:text-[0.6rem] font-sans font-normal">
+                                                            / {locale === 'ru' ? 'ночь' : locale === 'uz' ? 'tun' : 'night'}
+                                                        </small>
                                                     </div>
-                                                    <Link 
+                                                    <Link
                                                         href={`/${locale}/hotels/${hotel.slug}`}
-                                                        className="shrink-0 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-md bg-turquoise text-white text-[11px] font-bold uppercase tracking-wider hover:bg-turquoise-light shadow-sm hover:shadow transition-all whitespace-nowrap"
+                                                        className="w-full sm:w-auto shrink-0 inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded bg-turquoise text-white text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-wider hover:bg-turquoise-light shadow-sm transition-all whitespace-nowrap"
                                                     >
                                                         <span>{locale === 'ru' ? 'Детали' : locale === 'uz' ? 'Batafsil' : 'Details'}</span>
-                                                        <ArrowRight className="w-3.5 h-3.5" />
+                                                        <ArrowRight className="w-3 h-3" />
                                                     </Link>
                                                 </div>
                                             </div>

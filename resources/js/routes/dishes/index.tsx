@@ -85,7 +85,7 @@ export default function DishesIndex({ dbDishes }: DishesIndexProps) {
             </Head>
 
             {/* Header Banner */}
-            <section className="relative overflow-hidden bg-navy pt-28 pb-16 sm:pt-36 sm:pb-24">
+            <section className="relative overflow-hidden bg-navy pt-24 pb-10 sm:pt-28 sm:pb-12">
                 <div className="absolute inset-0 z-0">
                     <div className="absolute top-0 left-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl" />
                     <div className="absolute bottom-0 right-0 w-96 h-96 bg-turquoise/5 rounded-full blur-3xl" />
@@ -95,29 +95,29 @@ export default function DishesIndex({ dbDishes }: DishesIndexProps) {
 
                 <div className="relative z-10 mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center">
                     <motion.div
-                        initial={{ opacity: 0, y: -20 }}
+                        initial={{ opacity: 0, y: -10 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.6 }}
-                        className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gold/30 bg-gold/5 text-gold text-xs font-semibold mb-6 tracking-wider uppercase"
+                        transition={{ duration: 0.4 }}
+                        className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-gold/30 bg-gold/5 text-gold text-[10px] font-semibold mb-3 tracking-wider uppercase"
                     >
-                        <Utensils className="h-3.5 w-3.5" />
+                        <Utensils className="h-3 w-3" />
                         {t('dishes.heritage')}
                     </motion.div>
 
                     <motion.h1
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8 }}
-                        className="font-serif text-4xl sm:text-5xl lg:text-6xl font-bold text-ivory mb-6 leading-tight"
+                        transition={{ duration: 0.45 }}
+                        className="font-serif text-3xl sm:text-5xl font-bold text-ivory mb-2.5 leading-tight"
                     >
                         {t('dishes.title')}
                     </motion.h1>
 
                     <motion.p
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 12 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.8, delay: 0.2 }}
-                        className="text-base sm:text-lg lg:text-xl text-gold-muted max-w-3xl mx-auto leading-relaxed"
+                        transition={{ duration: 0.45, delay: 0.1 }}
+                        className="text-sm sm:text-base text-gold-muted max-w-3xl mx-auto leading-relaxed"
                     >
                         {t('dishes.subtitle')}
                     </motion.p>
@@ -125,11 +125,11 @@ export default function DishesIndex({ dbDishes }: DishesIndexProps) {
             </section>
 
             {/* Main Content & Filters */}
-            <section className="py-12 bg-ivory">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-                    
+            <section className="py-8 sm:py-12 bg-ivory">
+                <div className="mx-auto max-w-7xl px-3 sm:px-6 lg:px-8">
+
                     {/* Geographic Filter Bar (horizontal scroll with arrows on mobile, wrapped on desktop) */}
-                    <div className="mb-12 border-b border-gold/10 pb-4">
+                    <div className="mb-7 sm:mb-10 border-b border-gold/10 pb-3">
                         <div className="flex items-center gap-1.5 md:block">
                             <button
                                 type="button"
@@ -174,12 +174,12 @@ export default function DishesIndex({ dbDishes }: DishesIndexProps) {
                         </div>
                     </div>
 
-                    {/* Dishes Grid */}
+                    {/* Compact Dishes Grid (2-col Mobile, 4-col Desktop) */}
                     <motion.div
                         variants={containerVariants}
                         initial="hidden"
                         animate="show"
-                        className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+                        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6"
                     >
                         <AnimatePresence mode="popLayout">
                             {filteredDishes.map((dish) => {
@@ -191,45 +191,49 @@ export default function DishesIndex({ dbDishes }: DishesIndexProps) {
                                         animate="show"
                                         exit="exit"
                                         layout
-                                        className="group relative flex flex-col bg-white rounded-xl overflow-hidden shadow-sm border border-gold/10 hover:shadow-md hover:border-gold/30 transition-all duration-300"
+                                        className="group relative flex flex-col bg-white rounded-xl overflow-hidden shadow-sm border border-gold/25 hover:shadow-md hover:border-gold/40 transition-all duration-300 hover:-translate-y-1 min-w-0"
                                     >
                                         {/* Image Container */}
-                                        <div className="relative aspect-[4/3] overflow-hidden bg-navy-light">
+                                        <Link href={`/${locale}/dishes/${dish.slug}`} className="relative h-28 sm:h-36 overflow-hidden bg-navy-light block shrink-0">
                                             <img
                                                 src={dish.image}
                                                 alt={dish.name}
                                                 className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                             />
                                             {/* Decorative soft overlay */}
-                                            <div className="absolute inset-0 bg-gradient-to-t from-navy/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+                                            <div className="absolute inset-0 bg-gradient-to-t from-navy/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                                             {/* Region Badge */}
-                                            <div className="absolute top-4 left-4 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-navy/80 backdrop-blur-sm text-gold border border-gold/20 text-xs font-medium">
-                                                <MapPin className="h-3 w-3" />
-                                                {dish.origin.split(',')[0]}
+                                            <div className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-navy/85 backdrop-blur-sm text-gold border border-gold/20 text-[9px] sm:text-[10px] font-semibold max-w-[calc(100%-1rem)]">
+                                                <MapPin className="h-2.5 w-2.5 shrink-0" />
+                                                <span className="truncate">{dish.origin.split(',')[0]}</span>
                                             </div>
-                                        </div>
+                                        </Link>
 
                                         {/* Info Content */}
-                                        <div className="flex flex-col flex-grow p-6">
-                                            <div className="text-[10px] uppercase tracking-wider text-turquoise font-semibold mb-2">
-                                                {dish.type}
+                                        <div className="flex flex-col flex-grow justify-between p-3 sm:p-4 gap-2 sm:gap-2.5 min-w-0">
+                                            <div className="min-w-0">
+                                                <div className="text-[0.54rem] sm:text-[0.58rem] uppercase tracking-wider text-turquoise font-semibold mb-1 truncate">
+                                                    {dish.type}
+                                                </div>
+
+                                                <Link href={`/${locale}/dishes/${dish.slug}`}>
+                                                    <h3 className="font-serif text-[0.82rem] sm:text-[0.95rem] lg:text-[1.02rem] font-bold text-navy group-hover:text-gold transition-colors leading-snug line-clamp-2 min-h-[2.3rem] sm:min-h-[2.6rem]">
+                                                        {dish.name}
+                                                    </h3>
+                                                </Link>
+
+                                                <p className="hidden sm:line-clamp-2 text-navy/70 text-[0.68rem] leading-relaxed mt-1.5">
+                                                    {dish.shortDesc}
+                                                </p>
                                             </div>
 
-                                            <h3 className="font-serif text-xl font-bold text-navy mb-3 group-hover:text-gold transition-colors">
-                                                {dish.name}
-                                            </h3>
-
-                                            <p className="text-navy/70 text-sm leading-relaxed mb-6 flex-grow">
-                                                {dish.shortDesc}
-                                            </p>
-
-                                            <div className="pt-4 border-t border-gold/10 mt-auto">
+                                            <div className="pt-2 border-t border-gold/10 mt-auto">
                                                 <Link
                                                     href={`/${locale}/dishes/${dish.slug}`}
-                                                    className="inline-flex items-center gap-2 text-xs font-bold text-gold hover:text-navy uppercase tracking-wider transition-all duration-300"
+                                                    className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 sm:py-2 bg-turquoise text-white text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300"
                                                 >
-                                                    {t('dishes.view_details')}
-                                                    <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
+                                                    <span>{t('dishes.view_details')}</span>
+                                                    <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
                                                 </Link>
                                             </div>
                                         </div>
