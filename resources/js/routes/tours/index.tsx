@@ -37,7 +37,7 @@ function Index({ tours }: Props) {
             <Head title={t('tours.title')} />
 
             {/* Inner Page Hero Layout */}
-            <section className="relative bg-navy pt-24 sm:pt-28 pb-10 sm:pb-12 overflow-hidden">
+            <section className="relative bg-navy py-8 sm:py-10 lg:py-11 overflow-hidden">
                 <div className="absolute inset-0 z-0">
                     <div className="absolute top-0 left-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl" />
                     <div className="absolute bottom-0 right-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl" />

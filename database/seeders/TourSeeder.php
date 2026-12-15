@@ -614,6 +614,7 @@ class TourSeeder extends Seeder
                 'cities' => ['khiva', 'bukhara', 'samarkand'],
                 'transports' => ['domestic-flight', 'afrosiyob-train', 'minibus'],
                 'images' => [
+                    'XT_content/tours/navruz_khiva.jpg',
                     'XT_content/bukhara/photos/bukhara1.jpg',
                     'XT_content/khiva/Photos/khiva_main.jpg',
                     'XT_content/samarkand/photos/samarkand6.jpg',

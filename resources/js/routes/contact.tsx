@@ -111,7 +111,7 @@ export default function Contact() {
             <Head title={t('contact.title')} />
 
             {/* Hero Section */}
-            <section className="relative overflow-hidden bg-navy pt-32 pb-20 sm:pt-40 sm:pb-32">
+            <section className="relative overflow-hidden bg-navy py-10 sm:py-14 lg:py-16">
                 <div className="absolute inset-0 z-0">
                     <div className="absolute top-0 left-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl" />
                     <div className="absolute bottom-0 right-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl" />
@@ -138,8 +138,8 @@ export default function Contact() {
             </section>
 
             {/* Main Content */}
-            <section className="py-20 sm:py-32 bg-gradient-to-b from-ivory to-[#f5ebd6]">
-                <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+            <section className="py-8 sm:py-20 bg-gradient-to-b from-ivory to-[#f5ebd6]">
+                <div className="mx-auto max-w-6xl px-3.5 sm:px-6 lg:px-8">
                     <div className="contact-card">
                         {/* Contact Info (Column 1 & 2) */}
                         <div className="contact-info-panel">
@@ -147,17 +147,17 @@ export default function Contact() {
                             <div className="absolute top-0 right-0 w-64 h-64 bg-gold/10 rounded-full blur-2xl -mr-20 -mt-20" />
                             <div className="absolute bottom-0 left-0 w-64 h-64 bg-gold/5 rounded-full blur-2xl -ml-20 -mb-20" />
 
-                            <div className="relative z-10 space-y-8">
+                            <div className="relative z-10 space-y-4 sm:space-y-8">
                                 <div>
-                                    <h3 className="font-serif text-3xl font-bold text-gold mb-3">
+                                    <h3 className="font-serif text-xl sm:text-3xl font-bold text-gold mb-2 sm:mb-3">
                                         {t('contact.info_title')}
                                     </h3>
-                                    <p className="text-white/70 text-sm leading-relaxed">
+                                    <p className="text-white/70 text-xs sm:text-sm leading-relaxed">
                                         {t('contact.info_subtitle')}
                                     </p>
                                 </div>
 
-                                <div className="space-y-6">
+                                <div className="space-y-2.5 sm:space-y-5">
                                     {contactInfo.map((info, index) => {
                                         const Icon = info.icon;
                                         return (
@@ -166,16 +166,16 @@ export default function Contact() {
                                                 href={info.href}
                                                 target="_blank"
                                                 rel="noopener noreferrer"
-                                                className="group flex gap-4 p-3 rounded-lg hover:bg-white/5 transition-colors duration-300"
+                                                className="group flex gap-3 sm:gap-4 p-2 sm:p-3 rounded-lg hover:bg-white/5 transition-colors duration-300"
                                             >
-                                                <div className="flex-shrink-0 h-11 w-11 rounded-full bg-gold/10 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-navy transition-all duration-300">
-                                                    <Icon className="h-5 w-5" />
+                                                <div className="flex-shrink-0 h-9 w-9 sm:h-11 sm:w-11 rounded-full bg-gold/10 flex items-center justify-center text-gold group-hover:bg-gold group-hover:text-navy transition-all duration-300">
+                                                    <Icon className="h-4 w-4 sm:h-5 sm:w-5" />
                                                 </div>
                                                 <div>
-                                                    <p className="text-xs uppercase tracking-widest text-gold font-bold mb-0.5">
+                                                    <p className="text-[0.6rem] sm:text-xs uppercase tracking-widest text-gold font-bold mb-0.5">
                                                         {info.label}
                                                     </p>
-                                                    <p className="text-sm text-white/95 group-hover:text-gold transition-colors">
+                                                    <p className="text-xs sm:text-sm text-white/95 group-hover:text-gold transition-colors">
                                                         {info.value}
                                                     </p>
                                                 </div>
@@ -185,7 +185,7 @@ export default function Contact() {
                                 </div>
                             </div>
 
-                            <div className="relative z-10 pt-8 border-t border-white/10 mt-8 lg:mt-0">
+                            <div className="relative z-10 pt-5 sm:pt-8 border-t border-white/10 mt-5 sm:mt-8 lg:mt-0">
                                 <p className="text-xs uppercase tracking-widest text-gold font-bold mb-4">
                                     {t('contact.follow')}
                                 </p>

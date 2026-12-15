@@ -24,7 +24,7 @@ function Index({ festivals, locale }: Props) {
                 <Head title={pageTitle} />
 
                 {/* Festival Style Header */}
-                <section className="relative bg-navy pt-24 sm:pt-28 pb-10 sm:pb-12 text-center overflow-hidden border-b-4 border-gold">
+                <section className="relative bg-navy py-8 sm:py-10 lg:py-11 text-center overflow-hidden border-b-4 border-gold">
                     <div className="absolute inset-0 z-0 opacity-20 bg-[radial-gradient(#b8860b_1px,transparent_1px)] [background-size:24px_24px]" />
                     <div className="relative z-10 max-w-4xl mx-auto px-4">
                         <motion.div

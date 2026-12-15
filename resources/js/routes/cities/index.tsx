@@ -19,7 +19,7 @@ function CitiesIndex({ cities, locale }: Props) {
             <Head title={t('cities.title')} />
 
             {/* Hero Section */}
-            <section className="relative bg-navy pt-24 sm:pt-28 pb-10 sm:pb-12 overflow-hidden border-b border-gold/10">
+            <section className="relative bg-navy py-8 sm:py-10 lg:py-11 overflow-hidden border-b border-gold/10">
                 <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 text-center">
                     <motion.h1
                         initial={{ opacity: 0, y: 12 }}

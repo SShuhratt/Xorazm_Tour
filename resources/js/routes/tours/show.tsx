@@ -71,7 +71,7 @@ function Show({ tour }: Props) {
             <Head title={tourT?.title || tour.slug} />
 
             {/* Header / Hero */}
-            <section className="page-hero relative min-h-[45vh] flex items-end overflow-hidden bg-navy">
+            <section className="page-hero relative min-h-[32vh] sm:min-h-[42vh] flex items-end overflow-hidden bg-navy">
                 <div className="page-hero-bg absolute inset-0 z-0">
                     <img 
                         src={tour.main_image?.path} 
@@ -80,11 +80,11 @@ function Show({ tour }: Props) {
                     />
                     <div className="page-hero-gradient absolute inset-0 bg-gradient-to-t from-navy to-navy/40 z-1" />
                 </div>
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-12 w-full relative z-10">
-                    <span className="text-xs font-bold uppercase tracking-widest text-gold-light mb-3 block">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-6 sm:pb-10 pt-8 sm:pt-12 w-full relative z-10">
+                    <span className="text-[0.65rem] sm:text-xs font-bold uppercase tracking-widest text-gold-light mb-2 block">
                         {locale === 'ru' ? 'Программа Тура' : locale === 'uz' ? 'Sayohat Dasturi' : 'Tour Itinerary'}
                     </span>
-                    <h1 className="font-serif text-white mb-4 text-4xl md:text-5xl drop-shadow-md">
+                    <h1 className="font-serif text-white mb-2 sm:mb-4 text-2xl sm:text-4xl md:text-5xl drop-shadow-md leading-tight">
                         {tourT?.title || tour.slug}
                     </h1>
                 </div>
@@ -92,15 +92,15 @@ function Show({ tour }: Props) {
 
             <div className="islamic-border" />
 
-            <div className="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:px-8">
+            <div className="max-w-7xl mx-auto py-6 sm:py-10 px-3.5 sm:px-6 lg:px-8">
                 
                 {/* Summary Dashboard Card */}
                 <div className="summary-dashboard animate__animated animate__fadeIn">
                     <div className="summary-dashboard-item">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">
+                        <span className="text-[0.58rem] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-0.5 sm:mb-1">
                             {locale === 'ru' ? 'Маршрут' : locale === 'uz' ? 'Yo\'nalish' : 'Route Path'}
                         </span>
-                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 mt-0.5 sm:mt-1">
                             {tour.cities && tour.cities.length > 0 ? (
                                 tour.cities.map((city, cIndex) => {
                                     const cityT = city.translations.find(ct => ct.locale === locale)
@@ -108,7 +108,7 @@ function Show({ tour }: Props) {
                                         || city.translations[0];
                                     return (
                                         <React.Fragment key={city.id}>
-                                            <Link href={`/${locale}/cities/${city.slug}`} className="text-navy font-serif font-bold text-sm hover:text-gold transition-colors">
+                                            <Link href={`/${locale}/cities/${city.slug}`} className="text-navy font-serif font-bold text-xs sm:text-sm hover:text-gold transition-colors">
                                                 {cityT?.name || city.slug}
                                             </Link>
                                             {cIndex < (tour.cities?.length || 0) - 1 && <span className="text-gold-muted font-bold text-[10px]">→</span>}
@@ -116,16 +116,16 @@ function Show({ tour }: Props) {
                                     );
                                 })
                             ) : (
-                                <span className="text-navy font-serif font-bold text-sm">{tourT?.route || 'Silk Road'}</span>
+                                <span className="text-navy font-serif font-bold text-xs sm:text-sm">{tourT?.route || 'Silk Road'}</span>
                             )}
                         </div>
                     </div>
 
                     <div className="summary-dashboard-item">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">
+                        <span className="text-[0.58rem] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-0.5 sm:mb-1">
                             {locale === 'ru' ? 'Длительность' : locale === 'uz' ? 'Davomiyligi' : 'Duration'}
                         </span>
-                        <span className="text-navy font-bold text-base mt-1">
+                        <span className="text-navy font-bold text-sm sm:text-base mt-0.5 sm:mt-1 tabular-nums">
                             {tourT?.duration ? (
                                 typeof tourT.duration === 'string' && /[a-zA-Zа-яА-Я]/.test(tourT.duration)
                                     ? tourT.duration
@@ -146,10 +146,10 @@ function Show({ tour }: Props) {
                     </div>
 
                     <div className="summary-dashboard-item">
-                        <span className="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-1">
+                        <span className="text-[0.58rem] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-0.5 sm:mb-1">
                             {t('tours.transportation')}
                         </span>
-                        <span className="text-navy font-bold text-sm mt-1 line-clamp-2">
+                        <span className="text-navy font-bold text-xs sm:text-sm mt-0.5 sm:mt-1 line-clamp-2">
                             {tourT?.custom_transport || (
                                 tour.transports && tour.transports.length > 0 
                                     ? tour.transports.map(tr => tr.translations.find(tt => tt.locale === locale)?.name || tr.slug).join(', ')
@@ -158,11 +158,11 @@ function Show({ tour }: Props) {
                         </span>
                     </div>
 
-                    <div className="summary-dashboard-item border-none flex items-center justify-center">
+                    <div className="summary-dashboard-item border-none pb-0 flex items-center justify-center">
                         <button 
                             type="button"
                             onClick={() => setIsBookingModalOpen(true)}
-                            className="summary-dashboard-btn w-full py-3.5 text-sm font-bold uppercase tracking-wider shadow-md hover:shadow-lg transition-all cursor-pointer"
+                            className="summary-dashboard-btn w-full py-2.5 sm:py-3.5 text-xs sm:text-sm font-bold uppercase tracking-wider shadow-md hover:shadow-lg transition-all cursor-pointer"
                         >
                             {locale === 'ru' ? 'Забронировать' : locale === 'uz' ? 'Joy Band Qilish' : 'Book Now'}
                         </button>
@@ -171,8 +171,8 @@ function Show({ tour }: Props) {
 
                 {/* Tour Description */}
                 {tourT?.description && (
-                    <div className="prose prose-lg text-gray-600 max-w-none mb-14">
-                        <p className="italic text-xl border-l-4 border-gold pl-6 py-4 bg-gold/5 shadow-md rounded-r-lg text-navy leading-relaxed font-serif">
+                    <div className="text-gray-600 max-w-none mb-7 sm:mb-12">
+                        <p className="italic text-[0.78rem] sm:text-base lg:text-lg border-l-3 sm:border-l-4 border-gold pl-3.5 pr-3 py-2.5 sm:pl-6 sm:py-4 bg-gold/5 shadow-sm rounded-r-lg text-navy leading-relaxed font-serif">
                             {tourT.description}
                         </p>
                     </div>
@@ -180,19 +180,19 @@ function Show({ tour }: Props) {
 
                 {/* TIERED GROUP PRICING & SINGLE SUPPLEMENT SECTION */}
                 {(hasPricingTiers || tour.single_supplement) && (
-                    <div className="mb-16 bg-white rounded-2xl border border-gold/30 shadow-xl overflow-hidden p-6 sm:p-8">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gold/15 mb-6">
+                    <div className="mb-8 sm:mb-14 bg-white rounded-xl sm:rounded-2xl border border-gold/30 shadow-lg overflow-hidden p-4 sm:p-7">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pb-3 sm:pb-5 border-b border-gold/15 mb-3 sm:mb-5">
                             <div>
-                                <span className="text-xs font-bold uppercase tracking-widest text-gold block mb-1">
+                                <span className="text-[0.6rem] sm:text-xs font-bold uppercase tracking-widest text-gold block mb-0.5 sm:mb-1">
                                     {t('tours.pricing_table')}
                                 </span>
-                                <h3 className="font-serif text-2xl sm:text-3xl text-navy font-bold">
+                                <h3 className="font-serif text-lg sm:text-2xl lg:text-3xl text-navy font-bold">
                                     {locale === 'ru' ? 'Стоимость тура в зависимости от группы' : locale === 'uz' ? 'Guruh hajmiga qarab tur narxi' : 'Tour Cost by Group Size'}
                                 </h3>
                             </div>
                             {tour.single_supplement && (
-                                <div className="inline-flex items-center gap-2 bg-gold/10 border border-gold/30 px-4 py-2 rounded-xl text-xs font-bold text-navy">
-                                    <Sparkles className="w-4 h-4 text-gold shrink-0" />
+                                <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-gold/10 border border-gold/30 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-[0.65rem] sm:text-xs font-bold text-navy">
+                                    <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold shrink-0" />
                                     <span>
                                         {locale === 'ru' 
                                             ? `*Доплата за 1-местное размещение: $${tour.single_supplement} с человека`
@@ -208,21 +208,21 @@ function Show({ tour }: Props) {
                             <div className="overflow-x-auto">
                                 <table className="w-full text-left border-collapse">
                                     <thead>
-                                        <tr className="bg-navy/5 text-navy font-serif text-sm uppercase tracking-wider border-b border-gold/20">
-                                            <th className="py-3 px-4 font-bold rounded-l-lg">{t('tours.group_size')}</th>
-                                            <th className="py-3 px-4 font-bold rounded-r-lg text-right">{t('tours.price_per_person')}</th>
+                                        <tr className="bg-navy/5 text-navy font-serif text-[0.65rem] sm:text-sm uppercase tracking-wider border-b border-gold/20">
+                                            <th className="py-2 px-3 sm:py-3 sm:px-4 font-bold rounded-l-lg">{t('tours.group_size')}</th>
+                                            <th className="py-2 px-3 sm:py-3 sm:px-4 font-bold rounded-r-lg text-right">{t('tours.price_per_person')}</th>
                                         </tr>
                                     </thead>
                                     <tbody className="divide-y divide-gold/10">
                                         {pricingTiers.map((tier, tIdx) => (
                                             <tr key={tIdx} className="hover:bg-gold/5 transition-colors">
-                                                <td className="py-3.5 px-4 text-navy font-medium flex items-center gap-2">
-                                                    <Users className="w-4 h-4 text-gold" />
+                                                <td className="py-2.5 px-3 sm:py-3.5 sm:px-4 text-navy font-medium text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2">
+                                                    <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold shrink-0" />
                                                     <span>{tier.group_size}</span>
                                                 </td>
-                                                <td className="py-3.5 px-4 text-right font-serif font-bold text-lg text-turquoise">
+                                                <td className="py-2.5 px-3 sm:py-3.5 sm:px-4 text-right font-serif font-bold text-sm sm:text-lg text-turquoise tabular-nums">
                                                     ${tier.price_per_person}
-                                                    <span className="text-xs font-sans text-gray-500 font-normal ml-1">
+                                                    <span className="text-[0.65rem] sm:text-xs font-sans text-gray-500 font-normal ml-1">
                                                         / {locale === 'ru' ? 'чел' : locale === 'uz' ? 'kishi' : 'person'}
                                                     </span>
                                                 </td>
@@ -237,23 +237,23 @@ function Show({ tour }: Props) {
 
                 {/* THE PRICE INCLUDES & NOT INCLUDED IN THE PRICE */}
                 {(hasIncluded || hasNotIncluded) && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8 mb-20">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-7 mb-10 sm:mb-16">
                         {/* Included */}
                         {hasIncluded && (
-                            <div className="bg-white rounded-2xl border border-emerald-900/20 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+                            <div className="bg-white rounded-xl sm:rounded-2xl border border-emerald-900/20 shadow-md p-4 sm:p-6 flex flex-col justify-between">
                                 <div>
-                                    <div className="flex items-center gap-2.5 pb-4 mb-5 border-b border-emerald-100">
-                                        <div className="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700">
-                                            <Check className="w-4 h-4 stroke-[3]" />
+                                    <div className="flex items-center gap-2 pb-2.5 mb-3 sm:pb-4 sm:mb-5 border-b border-emerald-100">
+                                        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
+                                            <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
                                         </div>
-                                        <h3 className="font-serif text-2xl font-bold text-navy">
+                                        <h3 className="font-serif text-lg sm:text-2xl font-bold text-navy">
                                             {t('tours.price_includes')}
                                         </h3>
                                     </div>
-                                    <ul className="space-y-3.5">
+                                    <ul className="space-y-2 sm:space-y-3">
                                         {tourT.included!.map((item, idx) => (
-                                            <li key={idx} className="flex items-start gap-3 text-sm text-slate-700 leading-relaxed">
-                                                <span className="text-emerald-600 font-bold text-base mt-0.5 shrink-0">✓</span>
+                                            <li key={idx} className="flex items-start gap-2 sm:gap-3 text-[0.72rem] sm:text-sm text-slate-700 leading-snug sm:leading-relaxed">
+                                                <span className="text-emerald-600 font-bold text-sm sm:text-base mt-0.5 shrink-0">✓</span>
                                                 <span>{item}</span>
                                             </li>
                                         ))}
@@ -264,20 +264,20 @@ function Show({ tour }: Props) {
 
                         {/* Not Included */}
                         {hasNotIncluded && (
-                            <div className="bg-white rounded-2xl border border-rose-900/20 shadow-lg p-6 sm:p-8 flex flex-col justify-between">
+                            <div className="bg-white rounded-xl sm:rounded-2xl border border-rose-900/20 shadow-md p-4 sm:p-6 flex flex-col justify-between">
                                 <div>
-                                    <div className="flex items-center gap-2.5 pb-4 mb-5 border-b border-rose-100">
-                                        <div className="w-8 h-8 rounded-full bg-rose-100 flex items-center justify-center text-rose-700">
-                                            <X className="w-4 h-4 stroke-[3]" />
+                                    <div className="flex items-center gap-2 pb-2.5 mb-3 sm:pb-4 sm:mb-5 border-b border-rose-100">
+                                        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-rose-100 flex items-center justify-center text-rose-700 shrink-0">
+                                            <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
                                         </div>
-                                        <h3 className="font-serif text-2xl font-bold text-navy">
+                                        <h3 className="font-serif text-lg sm:text-2xl font-bold text-navy">
                                             {t('tours.price_not_includes')}
                                         </h3>
                                     </div>
-                                    <ul className="space-y-3.5">
+                                    <ul className="space-y-2 sm:space-y-3">
                                         {tourT.not_included!.map((item, idx) => (
-                                            <li key={idx} className="flex items-start gap-3 text-sm text-slate-700 leading-relaxed">
-                                                <span className="text-rose-500 font-bold text-base mt-0.5 shrink-0">✕</span>
+                                            <li key={idx} className="flex items-start gap-2 sm:gap-3 text-[0.72rem] sm:text-sm text-slate-700 leading-snug sm:leading-relaxed">
+                                                <span className="text-rose-500 font-bold text-sm sm:text-base mt-0.5 shrink-0">✕</span>
                                                 <span>{item}</span>
                                             </li>
                                         ))}
@@ -289,7 +289,7 @@ function Show({ tour }: Props) {
                 )}
 
                 {/* Timeline Itinerary */}
-                <h3 className="font-serif text-4xl text-navy mb-12 border-b-2 border-gold/20 pb-4 inline-block">{t('tours.detailed_itinerary')}</h3>
+                <h3 className="font-serif text-2xl sm:text-4xl text-navy mb-6 sm:mb-10 border-b-2 border-gold/20 pb-2.5 sm:pb-4 inline-block">{t('tours.detailed_itinerary')}</h3>
                 
                 <div className="itinerary-layout-wrapper">
                     {/* Left Column: Scrollable list of day parts */}
@@ -312,15 +312,15 @@ function Show({ tour }: Props) {
                                                 <div
                                                     key={event.id}
                                                     onClick={() => setSelectedEventId(event.id)}
-                                                    className={`w-full text-left p-4 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col gap-2 relative z-10 ${
+                                                    className={`w-full text-left p-3 sm:p-4 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col gap-1.5 sm:gap-2 relative z-10 ${
                                                         isSelected
                                                             ? 'bg-navy border-gold text-white shadow-md'
                                                             : 'bg-white border-gold/15 text-navy hover:border-gold/50 hover:bg-gold/5'
                                                     }`}
                                                 >
-                                                    <div className="flex items-center gap-3 w-full">
+                                                    <div className="flex items-center gap-2.5 sm:gap-3 w-full">
                                                         {eventImg ? (
-                                                            <div className={`w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 border shadow-sm ${
+                                                            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden flex-shrink-0 border shadow-sm ${
                                                                 isSelected ? 'border-gold ring-1 ring-gold/50' : 'border-gold/30'
                                                             }`}>
                                                                 <img
@@ -330,7 +330,7 @@ function Show({ tour }: Props) {
                                                                 />
                                                             </div>
                                                         ) : (
-                                                            <div className={`w-8 h-8 rounded-full flex items-center justify-center text-sm flex-shrink-0 ${
+                                                            <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm flex-shrink-0 ${
                                                                 isSelected ? 'bg-gold/25 text-gold' : 'bg-navy/5 text-navy'
                                                             }`}>
                                                                 {getTimeIcon(event.time)}
@@ -344,7 +344,7 @@ function Show({ tour }: Props) {
                                                                     {event.time.substring(0, 5)}
                                                                 </span>
                                                             )}
-                                                            <h5 className={`font-serif text-base font-bold leading-tight ${
+                                                            <h5 className={`font-serif text-sm sm:text-base font-bold leading-tight ${
                                                                 isSelected ? 'text-white' : 'text-navy'
                                                             }`}>
                                                                 {et.title}
@@ -360,9 +360,9 @@ function Show({ tour }: Props) {
                                                                 animate={{ opacity: 1, height: 'auto' }}
                                                                 exit={{ opacity: 0, height: 0 }}
                                                                 transition={{ duration: 0.25 }}
-                                                                className="pl-11 pr-2 pb-1 overflow-hidden"
+                                                                className="pl-9 sm:pl-11 pr-2 pb-1 overflow-hidden"
                                                             >
-                                                                <p className="text-ivory/80 text-xs leading-relaxed border-t border-gold/10 pt-2 mt-1">
+                                                                <p className="text-ivory/80 text-[0.7rem] sm:text-xs leading-relaxed border-t border-gold/10 pt-2 mt-1">
                                                                     {et.description}
                                                                 </p>
                                                             </motion.div>

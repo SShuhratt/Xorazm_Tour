@@ -85,7 +85,7 @@ export default function DishesIndex({ dbDishes }: DishesIndexProps) {
             </Head>
 
             {/* Header Banner */}
-            <section className="relative overflow-hidden bg-navy pt-24 pb-10 sm:pt-28 sm:pb-12">
+            <section className="relative overflow-hidden bg-navy py-8 sm:py-10 lg:py-11">
                 <div className="absolute inset-0 z-0">
                     <div className="absolute top-0 left-0 w-96 h-96 bg-gold/5 rounded-full blur-3xl" />
                     <div className="absolute bottom-0 right-0 w-96 h-96 bg-turquoise/5 rounded-full blur-3xl" />
