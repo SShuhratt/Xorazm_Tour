@@ -35,8 +35,8 @@ export default function DishesShow({ slug, dbDish }: Props) {
         || dbDish.translations?.[0];
 
     const name = details?.name || slug;
-    const origin = details?.origin || dbDish.origin_region || 'Uzbekistan';
-    const type = details?.type || dbDish.category || 'Traditional Dish';
+    const origin = details?.origin || dbDish.origin_region || (locale === 'ru' ? 'Узбекистан' : locale === 'uz' ? "O'zbekiston" : 'Uzbekistan');
+    const type = details?.type || dbDish.category || (locale === 'ru' ? 'Национальное блюдо' : locale === 'uz' ? 'Milliy taom' : 'Traditional Dish');
     const shortDesc = details?.short_description || '';
     const desc = details?.description || '';
     const history = details?.history || '';

@@ -168,7 +168,7 @@ function HotelsIndex({ hotels, locale }: Props) {
                                                     <div className="text-gray-500 text-[0.6rem] sm:text-[0.62rem] flex items-center gap-1 mb-1.5 min-w-0">
                                                         <MapPin className="h-3 w-3 text-gold flex-shrink-0" />
                                                         <span className="truncate block">
-                                                            {translation.address || 'Uzbekistan'}
+                                                            {translation.address || (locale === 'ru' ? 'Узбекистан' : locale === 'uz' ? "O'zbekiston" : 'Uzbekistan')}
                                                         </span>
                                                     </div>
 

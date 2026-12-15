@@ -14,7 +14,43 @@ class FestivalSeeder extends Seeder
      */
     public function run(): void
     {
-        $festivals = [
+        foreach (self::seedData() as $citySlug => $cityFestivals) {
+            $city = City::where('slug', $citySlug)->firstOrFail();
+
+            foreach ($cityFestivals as $data) {
+                $festival = Festival::updateOrCreate(
+                    ['slug' => $data['slug']],
+                    [
+                        'city_id'   => $city->id,
+                        'status'    => true,
+                        'latitude'  => $data['coords'][0],
+                        'longitude' => $data['coords'][1],
+                        'video_url' => $data['video_url'] ?? null,
+                    ]
+                );
+
+                foreach ($data['translations'] as $locale => $trans) {
+                    FestivalTranslation::updateOrCreate(
+                        ['festival_id' => $festival->id, 'locale' => $locale],
+                        [
+                            'title'         => $trans['title'],
+                            'description'   => $trans['description'],
+                            'event_season'  => $trans['event_season'],
+                            'festival_type' => $trans['festival_type'],
+                            'highlight'     => $trans['highlight'],
+                        ]
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function seedData(): array
+    {
+        return [
             'khiva' => [
                 [
                     'slug'      => 'qovun-sayli',
@@ -36,7 +72,7 @@ class FestivalSeeder extends Seeder
                             'highlight' => 'Дегустация 30+ сортов дынь и фольклор',
                         ],
                         'uz' => [
-                            'title' => 'Qovun sayli (Melon Festival)',
+                            'title' => 'Qovun sayli (Qovun bayrami)',
                             'description' => 'Qovun sayli — Xivaning qadimiy Ichan-Qal\'a me\'moriy majmuasida har yili o\'tkaziladigan ajoyib hosil bayramidir. Ushbu yorqin festival buyuk Ipak yo\'li davridan beri mashhur bo\'lgan Xorazm qovunlarining betakror shirinligi va xilma-xilligini namoyish etadi. Ziyoratchilar jonli xalq musiqasi, an\'anaviy raqs tomoshalari (jumladan, olovli Lazgi), hunarmandlar mahorat darslari va vohada yetishtirilgan 30 dan ortiq eng sara qovun turlaridan tatib ko\'rishlari mumkin. Bu chinakam ranglar, lazzat va mehmondo\'stlik bayramidir.',
                             'event_season' => 'Avgust (Har yili)',
                             'festival_type' => 'Hosil bayrami',
@@ -244,35 +280,5 @@ class FestivalSeeder extends Seeder
                 ],
             ],
         ];
-
-        foreach ($festivals as $citySlug => $cityFestivals) {
-            $city = City::where('slug', $citySlug)->firstOrFail();
-
-            foreach ($cityFestivals as $data) {
-                $festival = Festival::updateOrCreate(
-                    ['slug' => $data['slug']],
-                    [
-                        'city_id'   => $city->id,
-                        'status'    => true,
-                        'latitude'  => $data['coords'][0],
-                        'longitude' => $data['coords'][1],
-                        'video_url' => $data['video_url'] ?? null,
-                    ]
-                );
-
-                foreach ($data['translations'] as $locale => $trans) {
-                    FestivalTranslation::updateOrCreate(
-                        ['festival_id' => $festival->id, 'locale' => $locale],
-                        [
-                            'title'         => $trans['title'],
-                            'description'   => $trans['description'],
-                            'event_season'  => $trans['event_season'],
-                            'festival_type' => $trans['festival_type'],
-                            'highlight'     => $trans['highlight'],
-                        ]
-                    );
-                }
-            }
-        }
     }
 }

@@ -3,6 +3,7 @@ import { Head, Link } from '@inertiajs/react';
 import { motion } from 'framer-motion';
 import { Festival } from '@/types';
 import MainLayout from '@/layouts/main-layout';
+import { KhivaHeritageIcon } from '@/components/khiva-heritage-icon';
 import { Sparkles, Calendar, Award, ArrowLeft } from 'lucide-react';
 
 interface Props {
@@ -75,7 +76,7 @@ function Show({ festival, locale }: Props) {
                         </span>
                         <span className="text-navy font-bold text-xs sm:text-base mt-0.5 sm:mt-1 flex items-center gap-1">
                             <Calendar className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold flex-shrink-0" />
-                            {translation?.event_season || 'Seasonal'}
+                            {translation?.event_season || (locale === 'ru' ? 'Сезонный' : locale === 'uz' ? 'Mavsumiy' : 'Seasonal')}
                         </span>
                     </div>
                     <div className="summary-dashboard-item">
@@ -84,7 +85,7 @@ function Show({ festival, locale }: Props) {
                         </span>
                         <span className="text-navy font-bold text-xs sm:text-base mt-0.5 sm:mt-1 flex items-center gap-1">
                             <Award className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold flex-shrink-0" />
-                            {translation?.festival_type || 'Cultural Festival'}
+                            {translation?.festival_type || (locale === 'ru' ? 'Культурный фестиваль' : locale === 'uz' ? 'Madaniy festival' : 'Cultural Festival')}
                         </span>
                     </div>
                     <div className="summary-dashboard-item border-none pb-0">
@@ -100,8 +101,8 @@ function Show({ festival, locale }: Props) {
                 {/* Main Prose Text Section */}
                 {translation?.description && (
                     <div className="max-w-4xl mx-auto mt-6 sm:mt-12 text-gray-700 bg-white p-4 sm:p-8 lg:p-10 rounded-xl sm:rounded-2xl shadow-md border border-gold/15 relative">
-                        <div className="hidden sm:block absolute top-4 right-4 text-gold/10 font-serif text-8xl pointer-events-none select-none">
-                            🕌
+                        <div className="hidden sm:block absolute top-4 right-4 text-gold/10 pointer-events-none select-none">
+                            <KhivaHeritageIcon className="w-20 h-20" />
                         </div>
                         <p className="first-letter:text-3xl sm:first-letter:text-5xl first-letter:font-serif first-letter:float-left first-letter:mr-2 sm:first-letter:mr-3 first-letter:text-gold italic text-navy font-serif leading-relaxed text-[0.78rem] sm:text-base lg:text-lg">
                             {translation.description}

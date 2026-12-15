@@ -51,8 +51,8 @@ export default function DishesIndex({ dbDishes }: DishesIndexProps) {
             originRegion: (item.origin_region || '').toLowerCase(),
             image: mainImg,
             name: trans?.name || item.slug,
-            origin: trans?.origin || item.origin_region || 'Uzbekistan',
-            type: trans?.type || item.category || 'Traditional Dish',
+            origin: trans?.origin || item.origin_region || (locale === 'ru' ? 'Узбекистан' : locale === 'uz' ? "O'zbekiston" : 'Uzbekistan'),
+            type: trans?.type || item.category || (locale === 'ru' ? 'Национальное блюдо' : locale === 'uz' ? 'Milliy taom' : 'Traditional Dish'),
             shortDesc: trans?.short_description || '',
         };
     });

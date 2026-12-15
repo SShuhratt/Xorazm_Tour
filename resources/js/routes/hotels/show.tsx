@@ -21,6 +21,16 @@ const showLabels = {
     amenities: { en: 'Standard Amenities', ru: 'Стандартные удобства', uz: 'Standart qulayliklar' },
     booking: { en: 'Secure Room Booking', ru: 'Забронировать номер', uz: 'Xonani band qilish' },
     address: { en: 'Address', ru: 'Адрес', uz: 'Manzil' },
+    defaultAmenities: {
+        en: ['Traditional hospitality', 'Free WiFi', 'Air Conditioning'],
+        ru: ['Традиционное гостеприимство', 'Бесплатный Wi-Fi', 'Кондиционер'],
+        uz: ['An’anaviy mehmondo‘stlik', 'Bepul Wi-Fi', 'Konditsioner'],
+    },
+    defaultAddress: {
+        en: 'Uzbekistan',
+        ru: 'Узбекистан',
+        uz: "O'zbekiston",
+    },
 };
 
 function Show({ hotel, locale }: Props) {
@@ -33,7 +43,8 @@ function Show({ hotel, locale }: Props) {
     const email = hotel.email || 'xorazmtour@gmail.com';
     const amenities = Array.isArray(translation?.amenities) && translation.amenities.length > 0
         ? translation.amenities
-        : ['Traditional hospitality', 'Free WiFi', 'Air Conditioning'];
+        : showLabels.defaultAmenities[locale];
+    const fallbackAddress = showLabels.defaultAddress[locale];
     const rooms = Array.isArray(translation?.rooms) ? translation.rooms : [];
 
     const mainImg = hotel.main_image?.path || hotel.images?.[0]?.path || '/XT_content/khiva/Photos/hero_background.jpg';
@@ -86,7 +97,7 @@ function Show({ hotel, locale }: Props) {
                         <div className="flex items-center gap-1.5 mb-1.5">
                             <MapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold shrink-0" />
                             <span className="text-gray-500 font-sans text-[0.65rem] sm:text-xs tracking-wider uppercase font-semibold">
-                                {translation?.address || 'Uzbekistan'}
+                                {translation?.address || fallbackAddress}
                             </span>
                         </div>
 
@@ -138,7 +149,7 @@ function Show({ hotel, locale }: Props) {
                             {showLabels.geoLoc[locale]}
                         </h3>
                         <p className="text-xs sm:text-sm text-gray-700 font-sans mb-3 sm:mb-4">
-                            <strong>{showLabels.address[locale]}:</strong> {translation?.address || 'Uzbekistan'}
+                            <strong>{showLabels.address[locale]}:</strong> {translation?.address || fallbackAddress}
                         </p>
                         {mapUrl && (
                             <div className="show-map-box">

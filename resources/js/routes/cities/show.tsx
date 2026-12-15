@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { City as CityType } from '@/types';
 import MainLayout from '@/layouts/main-layout';
 import { useTranslations } from '@/hooks/use-translations';
+import { KhivaHeritageIcon } from '@/components/khiva-heritage-icon';
 
 interface Props {
     city: CityType;
@@ -99,7 +100,7 @@ function Show({ city }: Props) {
                             {t('cities.location')}
                         </span>
                         <code className="text-navy font-mono font-bold text-xs sm:text-sm mt-0.5 sm:mt-1 bg-navy/5 px-2 py-0.5 sm:py-1 rounded w-fit">
-                            {city.latitude && city.longitude ? `${city.latitude}, ${city.longitude}` : 'Uzbekistan'}
+                            {city.latitude && city.longitude ? `${city.latitude}, ${city.longitude}` : (locale === 'ru' ? 'Узбекистан' : locale === 'uz' ? "O'zbekiston" : 'Uzbekistan')}
                         </code>
                     </div>
                     <div className="summary-dashboard-item">
@@ -107,7 +108,7 @@ function Show({ city }: Props) {
                             {labels.era[locale]}
                         </span>
                         <span className="text-navy font-bold text-xs sm:text-base mt-0.5 sm:mt-1">
-                            {translation?.era || "Silk Road Era"}
+                            {translation?.era || (locale === 'ru' ? 'Эпоха Шёлкового пути' : locale === 'uz' ? 'Ipak yo‘li davri' : 'Silk Road Era')}
                         </span>
                     </div>
                     <div className="summary-dashboard-item">
@@ -115,7 +116,7 @@ function Show({ city }: Props) {
                             {labels.status[locale]}
                         </span>
                         <span className="text-navy font-bold text-xs sm:text-base mt-0.5 sm:mt-1">
-                            {translation?.heritage_status || "Heritage City"}
+                            {translation?.heritage_status || (locale === 'ru' ? 'Город-наследие' : locale === 'uz' ? 'Tarixiy shahar' : 'Heritage City')}
                         </span>
                     </div>
                     <div className="summary-dashboard-item border-none pb-0">
@@ -124,7 +125,7 @@ function Show({ city }: Props) {
                                 {labels.time[locale]}
                             </span>
                             <span className="font-serif text-sm sm:text-lg font-bold text-navy">
-                                {translation?.recommended_time || "1-3 Days"}
+                                {translation?.recommended_time || (locale === 'ru' ? '1–3 дня' : locale === 'uz' ? '1–3 kun' : '1-3 Days')}
                             </span>
                         </div>
                         {city.tours && city.tours.length > 0 && (
@@ -176,10 +177,10 @@ function Show({ city }: Props) {
                                                         }`}
                                                     >
                                                         <div className="flex items-center gap-2.5 sm:gap-3 w-full">
-                                                            <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm flex-shrink-0 ${
+                                                            <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
                                                                 isSelected ? 'bg-gold/25 text-gold' : 'bg-navy/5 text-navy'
                                                             }`}>
-                                                                🕌
+                                                                <KhivaHeritageIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
                                                             </div>
                                                             <div className="flex-1 min-w-0">
                                                                 {dest.time && (

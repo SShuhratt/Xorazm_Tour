@@ -14,7 +14,46 @@ class HotelSeeder extends Seeder
      */
     public function run(): void
     {
-        $hotels = [
+        foreach (self::seedData() as $citySlug => $cityHotels) {
+            $city = City::where('slug', $citySlug)->first();
+
+            foreach ($cityHotels as $hotelData) {
+                $hotel = Hotel::updateOrCreate(
+                    ['slug' => $hotelData['slug']],
+                    [
+                        'city_id'      => $city?->id,
+                        'status'       => true,
+                        'phone_number' => $hotelData['phone'],
+                        'stars'        => $hotelData['stars'],
+                        'price_from'   => $hotelData['price_from'],
+                        'email'        => $hotelData['email'],
+                        'latitude'     => $hotelData['coords'][0],
+                        'longitude'    => $hotelData['coords'][1],
+                    ]
+                );
+
+                foreach ($hotelData['translations'] as $locale => $trans) {
+                    HotelTranslation::updateOrCreate(
+                        ['hotel_id' => $hotel->id, 'locale' => $locale],
+                        [
+                            'title'       => $trans['title'],
+                            'address'     => $trans['address'],
+                            'description' => $trans['description'],
+                            'amenities'   => $trans['amenities'],
+                            'rooms'       => $trans['rooms'],
+                        ]
+                    );
+                }
+            }
+        }
+    }
+
+    /**
+     * @return array<string, list<array<string, mixed>>>
+     */
+    public static function seedData(): array
+    {
+        return [
             'khiva' => [
                 [
                     'slug'   => 'orient-star-khiva',
@@ -52,9 +91,9 @@ class HotelSeeder extends Seeder
                             'description' => 'Qadimiy shahar ichidagi tarixiy mehmonxona.',
                             'amenities' => ['Tarixiy madrasa binosi', 'Milliy hovli', 'Bepul tezkor WiFi', 'Konditsioner', 'Restoran'],
                             'rooms' => [
-                                ['type' => 'Standard Single', 'spec' => 'Haqiqiy hujrada shinam 1 kishilik xona', 'price' => '$65'],
-                                ['type' => 'Double / Twin Bed', 'spec' => 'Tarixiy bezakli 2 kishilik shinam xona', 'price' => '$85'],
-                                ['type' => 'Xon xonasi Suite', 'spec' => 'Milliy naqshlar bilan bezatilgan premium hujra', 'price' => '$140'],
+                                ['type' => 'Standart bir kishilik', 'spec' => 'Haqiqiy hujrada shinam 1 kishilik xona', 'price' => '$65'],
+                                ['type' => 'Ikki kishilik xona', 'spec' => 'Tarixiy bezakli 2 kishilik shinam xona', 'price' => '$85'],
+                                ['type' => 'Xon lyuksi', 'spec' => 'Milliy naqshlar bilan bezatilgan premium hujra', 'price' => '$140'],
                             ],
                         ],
                     ],
@@ -95,8 +134,8 @@ class HotelSeeder extends Seeder
                             'description' => 'Qulay va markaziy joylashgan mehmonxona.',
                             'amenities' => ['Ochiq suzish havzasi', 'Fin saunasi', 'Tezkor WiFi', 'Lounge bar', '24/7 Xona xizmati'],
                             'rooms' => [
-                                ['type' => 'Standard Single', 'spec' => 'Zamonaviy va toza bir kishilik xona', 'price' => '$55'],
-                                ['type' => 'Double / Twin Bed', 'spec' => 'Hovuz yaqinidagi keng ikki kishilik xona', 'price' => '$75'],
+                                ['type' => 'Standart bir kishilik', 'spec' => 'Zamonaviy va toza bir kishilik xona', 'price' => '$55'],
+                                ['type' => 'Ikki kishilik xona', 'spec' => 'Hovuz yaqinidagi keng ikki kishilik xona', 'price' => '$75'],
                                 ['type' => 'Oilaviy xona', 'spec' => "Oila uchun mo'ljallangan keng xona", 'price' => '$110'],
                             ],
                         ],
@@ -138,9 +177,9 @@ class HotelSeeder extends Seeder
                             'description' => 'Zamonaviy va milliy uslubdagi mehmonxona.',
                             'amenities' => ['Butik dizayn', 'Panoramali ayvon', 'Ichki hovli', 'Shved stoli nonushta', 'Konditsioner'],
                             'rooms' => [
-                                ['type' => 'Standard Single', 'spec' => "O'ymakor yog'ochli shinam 1 kishilik xona", 'price' => '$70'],
-                                ['type' => 'Double / Twin Bed', 'spec' => 'Zamonaviy qulayliklarga ega milliy xona', 'price' => '$95'],
-                                ['type' => 'Deluxe Suite', 'spec' => 'Panoramali manzara va hashamatli lyuks xona', 'price' => '$150'],
+                                ['type' => 'Standart bir kishilik', 'spec' => "O'ymakor yog'ochli shinam 1 kishilik xona", 'price' => '$70'],
+                                ['type' => 'Ikki kishilik xona', 'spec' => 'Zamonaviy qulayliklarga ega milliy xona', 'price' => '$95'],
+                                ['type' => 'Delyuks lyuks', 'spec' => 'Panoramali manzara va hashamatli lyuks xona', 'price' => '$150'],
                             ],
                         ],
                     ],
@@ -184,9 +223,9 @@ class HotelSeeder extends Seeder
                             'description' => 'Asosiy diqqatga sazovor joyga yaqin mehmonxona.',
                             'amenities' => ['Keng vestibyul va bar', 'Konferens zallar', 'Fitnes sport zali', 'Tezkor WiFi', 'Milliy va Yevropa restorani'],
                             'rooms' => [
-                                ['type' => 'Business Comfort Single', 'spec' => 'Ish stoli bilan jihozlangan keng xona', 'price' => '$120'],
-                                ['type' => 'Deluxe Double', 'spec' => 'Katta qirollik karavotli premium xona', 'price' => '$160'],
-                                ['type' => 'Presidential Suite', 'spec' => 'Eng yuqori qavatdagi qirollik lyuks xonasi', 'price' => '$300'],
+                                ['type' => 'Biznes komfort bir kishilik', 'spec' => 'Ish stoli bilan jihozlangan keng xona', 'price' => '$120'],
+                                ['type' => 'Delyuks ikki kishilik', 'spec' => 'Katta qirollik karavotli premium xona', 'price' => '$160'],
+                                ['type' => 'Prezident lyuksi', 'spec' => 'Eng yuqori qavatdagi qirollik lyuks xonasi', 'price' => '$300'],
                             ],
                         ],
                     ],
@@ -227,9 +266,9 @@ class HotelSeeder extends Seeder
                             'description' => 'Sharqona muhitdagi butik mehmonxona.',
                             'amenities' => ['Sharqona saroy uslubidagi dizayn', 'Suzish havzasi', 'Restoran', 'Bepul avtoturargoh', 'Tezkor WiFi'],
                             'rooms' => [
-                                ['type' => 'Comfort Single', 'spec' => 'Yumshoq ranglardagi shinam xona', 'price' => '$90'],
-                                ['type' => 'Superior Double', 'spec' => 'Oltin suvi yugurtirilgan naqshli keng xona', 'price' => '$130'],
-                                ['type' => 'Royal Suite', 'spec' => 'Qirol saroyi uslubidagi hashamatli lyuks', 'price' => '$220'],
+                                ['type' => 'Komfort bir kishilik', 'spec' => 'Yumshoq ranglardagi shinam xona', 'price' => '$90'],
+                                ['type' => 'Superiyor ikki kishilik', 'spec' => 'Oltin suvi yugurtirilgan naqshli keng xona', 'price' => '$130'],
+                                ['type' => 'Qirollik lyuksi', 'spec' => 'Qirol saroyi uslubidagi hashamatli lyuks', 'price' => '$220'],
                             ],
                         ],
                     ],
@@ -270,9 +309,9 @@ class HotelSeeder extends Seeder
                             'description' => 'Ipak yo‘li ruhidagi hashamatli mehmonxona.',
                             'amenities' => ["Hashamatli sog'lomlashtirish spa", "Ipak yo'li mavzusidagi dizayn", 'Bepul WiFi', 'Bar lounge', 'Premium transfer xizmati'],
                             'rooms' => [
-                                ['type' => 'Imperial Single', 'spec' => "Ipak yo'li uslubidagi hashamatli 1 kishilik xona", 'price' => '$110'],
-                                ['type' => 'Imperial Double', 'spec' => 'Karvonsaroy uslubidagi premium qulaylik', 'price' => '$150'],
-                                ['type' => 'Emperor Suite', 'spec' => 'Qadimiy eksponatlar bilan jihozlangan keng lyuks', 'price' => '$280'],
+                                ['type' => 'Imperator bir kishilik', 'spec' => "Ipak yo'li uslubidagi hashamatli 1 kishilik xona", 'price' => '$110'],
+                                ['type' => 'Imperator ikki kishilik', 'spec' => 'Karvonsaroy uslubidagi premium qulaylik', 'price' => '$150'],
+                                ['type' => 'Imperator lyuksi', 'spec' => 'Qadimiy eksponatlar bilan jihozlangan keng lyuks', 'price' => '$280'],
                             ],
                         ],
                     ],
@@ -316,8 +355,8 @@ class HotelSeeder extends Seeder
                             'description' => 'An’anaviy mehmon uyi.',
                             'amenities' => ["Milliy me'morchilik", "Shinam hovlida choyxo'rlik", 'Bepul WiFi', 'Konditsioner'],
                             'rooms' => [
-                                ['type' => 'Budget Single', 'spec' => 'Hovliga qaragan shinam bir kishilik xona', 'price' => '$50'],
-                                ['type' => 'Standard Double', 'spec' => 'Milliy matolar bilan bezatilgan shinam xona', 'price' => '$70'],
+                                ['type' => 'Ekonom bir kishilik', 'spec' => 'Hovliga qaragan shinam bir kishilik xona', 'price' => '$50'],
+                                ['type' => 'Standart ikki kishilik', 'spec' => 'Milliy matolar bilan bezatilgan shinam xona', 'price' => '$70'],
                                 ['type' => 'Buxoro oilaviy xonasi', 'spec' => 'Milliy uslubdagi keng oilaviy xona', 'price' => '$100'],
                             ],
                         ],
@@ -359,9 +398,9 @@ class HotelSeeder extends Seeder
                             'description' => 'Milliy bezakdagi oilaviy mehmonxona.',
                             'amenities' => ['19-asrga oid xonadon muhiti', 'Ganchkorlik bezaklari', 'Restoran', 'Bepul WiFi'],
                             'rooms' => [
-                                ['type' => 'Standard Single', 'spec' => "O'ymakor yog'och bezakli shinam 1 kishilik xona", 'price' => '$60'],
-                                ['type' => 'Traditional Twin', 'spec' => 'Milliy naqshlar bilan bezatilgan 2 kishilik xona', 'price' => '$80'],
-                                ['type' => 'Zal-Luxury Suite', 'spec' => '19-asrga oid devoriy rasmlarga ega hashamatli lyuks', 'price' => '$130'],
+                                ['type' => 'Standart bir kishilik', 'spec' => "O'ymakor yog'och bezakli shinam 1 kishilik xona", 'price' => '$60'],
+                                ['type' => 'An’anaviy ikki kishilik', 'spec' => 'Milliy naqshlar bilan bezatilgan 2 kishilik xona', 'price' => '$80'],
+                                ['type' => 'Zal-Lyuks xonasi', 'spec' => '19-asrga oid devoriy rasmlarga ega hashamatli lyuks', 'price' => '$130'],
                             ],
                         ],
                     ],
@@ -402,9 +441,9 @@ class HotelSeeder extends Seeder
                             'description' => 'Madrasada joylashgan butik mehmonxona.',
                             'amenities' => ['Qadimiy madrasa binosi', 'Kutubxona', 'Hovlida milliy nonushta', 'WiFi aloqasi', "Suvenirlar do'koni"],
                             'rooms' => [
-                                ['type' => 'Standard Single', 'spec' => "G'ishtin gumbazli shinam hujra xona", 'price' => '$75'],
-                                ['type' => 'Double / Twin Bed', 'spec' => 'Tarixiy iliq muhitga ega shinam xona', 'price' => '$95'],
-                                ['type' => 'Vazir Suite', 'spec' => 'Keng va tarixiy premium hujra', 'price' => '$150'],
+                                ['type' => 'Standart bir kishilik', 'spec' => "G'ishtin gumbazli shinam hujra xona", 'price' => '$75'],
+                                ['type' => 'Ikki kishilik xona', 'spec' => 'Tarixiy iliq muhitga ega shinam xona', 'price' => '$95'],
+                                ['type' => 'Vazir lyuksi', 'spec' => 'Keng va tarixiy premium hujra', 'price' => '$150'],
                             ],
                         ],
                     ],
@@ -448,9 +487,9 @@ class HotelSeeder extends Seeder
                             'description' => 'Xalqaro hashamatli mehmonxona.',
                             'amenities' => ['Yopiq hovuz', 'Hashamatli Spa majmuasi', 'Zamonaviy fitnes markazi', 'Majlislar zali', 'Tezkor WiFi'],
                             'rooms' => [
-                                ['type' => 'King Room', 'spec' => 'Shahar manzarasiga ega shinam 1 qirollik karavotli xona', 'price' => '$180'],
-                                ['type' => 'Club Access Double', 'spec' => 'Klub zaliga kirish huquqiga ega premium xona', 'price' => '$230'],
-                                ['type' => 'Executive Suite', 'spec' => 'Keng mehmonxonali panoramali hashamatli lyuks', 'price' => '$400'],
+                                ['type' => 'Qirollik xonasi', 'spec' => 'Shahar manzarasiga ega shinam 1 qirollik karavotli xona', 'price' => '$180'],
+                                ['type' => 'Klub ikki kishilik xona', 'spec' => 'Klub zaliga kirish huquqiga ega premium xona', 'price' => '$230'],
+                                ['type' => 'Ijrochi lyuks', 'spec' => 'Keng mehmonxonali panoramali hashamatli lyuks', 'price' => '$400'],
                             ],
                         ],
                     ],
@@ -491,9 +530,9 @@ class HotelSeeder extends Seeder
                             'description' => 'Biznes sayohatchilar uchun mehmonxona.',
                             'amenities' => ['Tarixiy fasad', "Bog' ichidagi ochiq hovuz", 'Spa saloni', 'Fitnes zal', 'Biznes zal'],
                             'rooms' => [
-                                ['type' => 'Superior Single', 'spec' => 'Klassik bezakli shinam bir kishilik xona', 'price' => '$130'],
-                                ['type' => 'Deluxe Twin', 'spec' => 'Opera teatriga qaragan keng ikki kishilik xona', 'price' => '$170'],
-                                ['type' => 'Premier Suite', 'spec' => 'Klassik uslubdagi hashamatli eng yuqori toifali lyuks', 'price' => '$320'],
+                                ['type' => 'Superiyor bir kishilik', 'spec' => 'Klassik bezakli shinam bir kishilik xona', 'price' => '$130'],
+                                ['type' => 'Delyuks ikki kishilik', 'spec' => 'Opera teatriga qaragan keng ikki kishilik xona', 'price' => '$170'],
+                                ['type' => 'Premyer lyuks', 'spec' => 'Klassik uslubdagi hashamatli eng yuqori toifali lyuks', 'price' => '$320'],
                             ],
                         ],
                     ],
@@ -534,47 +573,14 @@ class HotelSeeder extends Seeder
                             'description' => 'Keng xonali klassik mehmonxona.',
                             'amenities' => ['Yopiq va ochiq hovuzlar', 'Tennis korti', 'Restoran', 'Bepul WiFi', 'Biznes markazi'],
                             'rooms' => [
-                                ['type' => 'Standard Single', 'spec' => 'Klassik va qulay bir kishilik xona', 'price' => '$115'],
-                                ['type' => 'Comfort Double / Twin', 'spec' => 'Zamonaviy jihozlangan keng ikki kishilik xona', 'price' => '$150'],
-                                ['type' => 'Presidential Suite', 'spec' => 'Hashamatli va qirollik xizmatiga ega keng lyuks', 'price' => '$290'],
+                                ['type' => 'Standart bir kishilik', 'spec' => 'Klassik va qulay bir kishilik xona', 'price' => '$115'],
+                                ['type' => 'Komfort ikki kishilik', 'spec' => 'Zamonaviy jihozlangan keng ikki kishilik xona', 'price' => '$150'],
+                                ['type' => 'Prezident lyuksi', 'spec' => 'Hashamatli va qirollik xizmatiga ega keng lyuks', 'price' => '$290'],
                             ],
                         ],
                     ],
                 ],
             ],
         ];
-
-        foreach ($hotels as $citySlug => $cityHotels) {
-            $city = City::where('slug', $citySlug)->first();
-
-            foreach ($cityHotels as $hotelData) {
-                $hotel = Hotel::updateOrCreate(
-                    ['slug' => $hotelData['slug']],
-                    [
-                        'city_id'      => $city?->id,
-                        'status'       => true,
-                        'phone_number' => $hotelData['phone'],
-                        'stars'        => $hotelData['stars'],
-                        'price_from'   => $hotelData['price_from'],
-                        'email'        => $hotelData['email'],
-                        'latitude'     => $hotelData['coords'][0],
-                        'longitude'    => $hotelData['coords'][1],
-                    ]
-                );
-
-                foreach ($hotelData['translations'] as $locale => $trans) {
-                    HotelTranslation::updateOrCreate(
-                        ['hotel_id' => $hotel->id, 'locale' => $locale],
-                        [
-                            'title'       => $trans['title'],
-                            'address'     => $trans['address'],
-                            'description' => $trans['description'],
-                            'amenities'   => $trans['amenities'],
-                            'rooms'       => $trans['rooms'],
-                        ]
-                    );
-                }
-            }
-        }
     }
 }
