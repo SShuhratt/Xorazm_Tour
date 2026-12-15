@@ -142,7 +142,7 @@ export default function DishesIndex({ dbDishes }: DishesIndexProps) {
 
                             <div
                                 ref={regionScrollRef}
-                                className="flex-1 flex items-center flex-nowrap md:flex-wrap md:justify-center gap-2 overflow-x-auto md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1"
+                                className="min-w-0 flex-1 flex items-center flex-nowrap md:flex-wrap md:justify-center gap-2 overflow-x-auto md:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden py-1"
                             >
                                 {regions.map((reg) => {
                                     const isActive = activeRegion === reg.code;
@@ -228,13 +228,13 @@ export default function DishesIndex({ dbDishes }: DishesIndexProps) {
                                             </div>
 
                                             <div className="pt-2 border-t border-gold/10 mt-auto">
-                                                <Link
-                                                    href={`/${locale}/dishes/${dish.slug}`}
-                                                    className="w-full inline-flex items-center justify-center gap-1.5 py-1.5 sm:py-2 bg-turquoise text-white text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300"
-                                                >
-                                                    <span>{t('dishes.view_details')}</span>
-                                                    <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
-                                                </Link>
+                                                    <Link
+                                                        href={`/${locale}/dishes/${dish.slug}`}
+                                                        className="w-full inline-flex items-center justify-center gap-1.5 px-2 py-1.5 sm:py-2 bg-turquoise text-white text-[0.56rem] sm:text-[0.6rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300"
+                                                    >
+                                                        <span className="truncate">{t('dishes.view_details')}</span>
+                                                        <ArrowRight className="h-3 w-3 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+                                                    </Link>
                                             </div>
                                         </div>
                                     </motion.article>

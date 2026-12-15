@@ -84,42 +84,42 @@ function Index({ transports, locale }: Props) {
                                                     </p>
                                                 </div>
 
-                                                <div className="space-y-2">
+                                                <div className="space-y-2 min-w-0">
                                                     {/* Specs Preview */}
-                                                    <div className="grid grid-cols-3 gap-1.5 pb-2 border-b border-gold/10 text-center tabular-nums">
+                                                    <div className="grid grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)_minmax(0,1fr)] gap-1 sm:gap-1.5 pb-2 border-b border-gold/10 text-center tabular-nums">
                                                         {item.capacity && (
-                                                            <div>
-                                                                <p className="text-[0.52rem] sm:text-[0.55rem] text-gray-500 uppercase tracking-wider font-bold mb-0.5 truncate">
+                                                            <div className="min-w-0">
+                                                                <p className="text-[0.5rem] sm:text-[0.58rem] text-gray-500 font-semibold mb-0.5 truncate">
                                                                     {t('transports.capacity')}
                                                                 </p>
-                                                                <p className="font-semibold text-navy text-[0.65rem] sm:text-[0.72rem]">
+                                                                <p className="font-semibold text-navy text-[0.64rem] sm:text-[0.72rem]">
                                                                     {item.capacity}
                                                                 </p>
                                                             </div>
                                                         )}
                                                         {item.height && (
-                                                            <div>
-                                                                <p className="text-[0.52rem] sm:text-[0.55rem] text-gray-500 uppercase tracking-wider font-bold mb-0.5 truncate">
+                                                            <div className="min-w-0">
+                                                                <p className="text-[0.52rem] sm:text-[0.58rem] text-gray-500 font-semibold mb-0.5 truncate">
                                                                     {t('transports.height')}
                                                                 </p>
-                                                                <p className="font-semibold text-navy text-[0.65rem] sm:text-[0.72rem]">
+                                                                <p className="font-semibold text-navy text-[0.64rem] sm:text-[0.72rem]">
                                                                     {item.height}m
                                                                 </p>
                                                             </div>
                                                         )}
                                                         {item.length && (
-                                                            <div>
-                                                                <p className="text-[0.52rem] sm:text-[0.55rem] text-gray-500 uppercase tracking-wider font-bold mb-0.5 truncate">
+                                                            <div className="min-w-0">
+                                                                <p className="text-[0.52rem] sm:text-[0.58rem] text-gray-500 font-semibold mb-0.5 truncate">
                                                                     {t('transports.length')}
                                                                 </p>
-                                                                <p className="font-semibold text-navy text-[0.65rem] sm:text-[0.72rem]">
+                                                                <p className="font-semibold text-navy text-[0.64rem] sm:text-[0.72rem]">
                                                                     {item.length}m
                                                                 </p>
                                                             </div>
                                                         )}
                                                     </div>
 
-                                                    <div className="w-full inline-flex items-center justify-center py-1.5 sm:py-2 bg-turquoise text-white text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300">
+                                                    <div className="w-full inline-flex items-center justify-center px-2 py-1.5 sm:py-2 bg-turquoise text-white text-[0.54rem] sm:text-[0.6rem] font-bold uppercase tracking-normal sm:tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300 truncate">
                                                         {t('transports.view_specs')}
                                                     </div>
                                                 </div>

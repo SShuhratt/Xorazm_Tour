@@ -64,8 +64,8 @@ function CitiesIndex({ cities, locale }: Props) {
                                             <Link href={`/${locale}/cities/${city.slug}`} className="block w-full h-full">
                                                 <CardCarousel images={carouselImages} alt={translation.name} heightClass="h-28 sm:h-36" />
                                             </Link>
-                                            <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase rounded bg-gold text-white">
-                                                {locale === 'ru' ? 'Достопримечательность' : locale === 'uz' ? 'Tarixiy obida' : 'Landmark'}
+                                            <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 max-w-[calc(100%-1rem)] truncate px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase rounded bg-gold text-white">
+                                                {locale === 'ru' ? 'Наследие' : locale === 'uz' ? 'Tarixiy obida' : 'Landmark'}
                                             </span>
                                         </div>
 
@@ -86,7 +86,7 @@ function CitiesIndex({ cities, locale }: Props) {
                                             <div className="pt-2 border-t border-gold/10">
                                                 <Link
                                                     href={`/${locale}/cities/${city.slug}`}
-                                                    className="w-full inline-flex items-center justify-center py-1.5 sm:py-2 bg-turquoise text-white text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300"
+                                                    className="w-full inline-flex items-center justify-center px-2 py-1.5 sm:py-2 bg-turquoise text-white text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300 truncate"
                                                 >
                                                     {t('cities.explore')}
                                                 </Link>

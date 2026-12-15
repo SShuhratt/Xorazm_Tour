@@ -93,75 +93,89 @@ export default function Footer() {
         { href: `/${locale}/contact`, label: t('nav.contact') },
     ];
 
+    const socialItems = [
+        {
+            href: 'https://www.facebook.com/xorazmtourandtravels',
+            label: 'Facebook',
+            icon: <FacebookIcon />,
+        },
+        {
+            href: 'https://www.instagram.com/xorazmtour_and_travels?igsh=eGE0NTZ0d2EwZnpr',
+            label: 'Instagram',
+            icon: <InstagramIcon />,
+        },
+        {
+            href: 'https://t.me/xorazmtourandtravels',
+            label: 'Telegram',
+            icon: <TelegramIcon />,
+        },
+    ];
+
+    const renderSocialButtons = (sizeClass: string) => (
+        <div className="flex gap-2 lg:gap-3">
+            {socialItems.map((item) => (
+                <a
+                    key={item.label}
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`${sizeClass} rounded-full bg-gold/10 flex items-center justify-center text-gold hover:bg-gold hover:text-navy active:scale-95 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2`}
+                    aria-label={item.label}
+                >
+                    {item.icon}
+                </a>
+            ))}
+        </div>
+    );
+
     return (
-        <footer className="relative bg-navy text-ivory pt-24 pb-8 border-t border-gold/20">
+        <footer className="relative bg-navy text-ivory pt-6 pb-5 md:pt-14 md:pb-6 lg:pt-20 lg:pb-8 border-t border-gold/20">
             {/* Decorative top accent */}
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-transparent via-gold to-transparent" />
 
             <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 {/* Main footer grid */}
-                <div className="grid grid-cols-1 gap-12 md:grid-cols-2 lg:grid-cols-4 mb-16">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-8 lg:gap-10 mb-4 md:mb-10 lg:mb-12">
                     {/* Brand section */}
                     <div>
-                        <Link href={`/${locale}`} className="inline-block mb-6">
-                            <div className="flex items-center gap-3">
-                                <img
-                                    src="/images/logo_transparent.png"
-                                    alt="XORAZM TOUR AND TRAVELS Logo"
-                                    className="h-14 w-auto object-contain"
-                                />
-                                <div className="flex flex-col font-serif font-bold tracking-wider leading-tight">
-                                    <span className="text-ivory text-base">XORAZM TOUR</span>
-                                    <span className="text-gold text-xs">AND TRAVELS</span>
+                        <div className="flex items-center justify-between gap-2 mb-1.5 lg:mb-5">
+                            <Link href={`/${locale}`} className="inline-block min-w-0">
+                                <div className="flex items-center gap-2 lg:gap-3">
+                                    <img
+                                        src="/images/logo_transparent.png"
+                                        alt="XORAZM TOUR AND TRAVELS Logo"
+                                        className="h-9 lg:h-14 w-auto object-contain shrink-0"
+                                    />
+                                    <div className="flex flex-col font-serif font-bold tracking-wider leading-tight">
+                                        <span className="text-ivory text-[0.74rem] lg:text-base">XORAZM TOUR</span>
+                                        <span className="text-gold text-[0.58rem] lg:text-xs">AND TRAVELS</span>
+                                    </div>
                                 </div>
+                            </Link>
+                            <div className="lg:hidden shrink-0">
+                                {renderSocialButtons('h-8 w-8')}
                             </div>
-                        </Link>
-                        <p className="text-ivory/70 text-sm leading-relaxed mb-6">
+                        </div>
+                        <p className="text-ivory/70 text-[0.65rem] lg:text-sm leading-snug lg:leading-relaxed lg:mb-5">
                             {t('footer.description')}
                         </p>
-                        {/* Social links */}
-                        <div className="flex gap-3 pt-2">
-                            <a
-                                href="https://www.facebook.com/xorazmtourandtravels"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="h-10 w-10 rounded-full bg-gold/10 flex items-center justify-center text-gold hover:bg-gold hover:text-navy transition-all duration-300"
-                                aria-label="Facebook"
-                            >
-                                <FacebookIcon />
-                            </a>
-                            <a
-                                href="https://www.instagram.com/xorazmtour_and_travels?igsh=eGE0NTZ0d2EwZnpr"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="h-10 w-10 rounded-full bg-gold/10 flex items-center justify-center text-gold hover:bg-gold hover:text-navy transition-all duration-300"
-                                aria-label="Instagram"
-                            >
-                                <InstagramIcon />
-                            </a>
-                            <a
-                                href="https://t.me/xorazmtourandtravels"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="h-10 w-10 rounded-full bg-gold/10 flex items-center justify-center text-gold hover:bg-gold hover:text-navy transition-all duration-300"
-                                aria-label="Telegram"
-                            >
-                                <TelegramIcon />
-                            </a>
+                        {/* Social links (desktop) */}
+                        <div className="hidden lg:block pt-1">
+                            {renderSocialButtons('h-10 w-10')}
                         </div>
                     </div>
 
                     {/* Quick links */}
                     <div>
-                        <h3 className="text-lg font-serif font-bold text-gold mb-6">
+                        <h3 className="text-[0.78rem] lg:text-lg font-serif font-bold text-gold mb-1.5 lg:mb-5">
                             {t('footer.quick_links')}
                         </h3>
-                        <ul className="space-y-3">
+                        <ul className="grid grid-cols-2 gap-x-4 gap-y-0.5 lg:grid-cols-1 lg:gap-0 lg:space-y-2.5">
                             {quickLinks.map((link) => (
                                 <li key={link.href}>
                                     <Link
                                         href={link.href}
-                                        className="text-ivory/70 hover:text-gold transition-colors duration-300 text-sm"
+                                        className="inline-block py-0.5 text-ivory/75 hover:text-gold transition-colors duration-200 text-[0.68rem] lg:text-sm"
                                     >
                                         {link.label}
                                     </Link>
@@ -172,41 +186,41 @@ export default function Footer() {
 
                     {/* Contact info */}
                     <div>
-                        <h3 className="text-lg font-serif font-bold text-gold mb-6">
+                        <h3 className="text-[0.78rem] lg:text-lg font-serif font-bold text-gold mb-1.5 lg:mb-5">
                             {t('footer.contact_us')}
                         </h3>
-                        <div className="space-y-4">
-                            <div className="flex gap-3 items-start">
-                                <MapPin className="h-5 w-5 text-gold mt-0.5 flex-shrink-0" />
-                                <span className="text-ivory/70 text-sm">
+                        <div className="flex flex-wrap gap-x-3.5 gap-y-1.5 lg:flex-col lg:gap-3.5">
+                            <div className="w-full flex gap-2 items-start">
+                                <MapPin className="h-3.5 w-3.5 lg:h-5 lg:w-5 text-gold mt-0.5 shrink-0" />
+                                <span className="text-ivory/75 text-[0.66rem] lg:text-sm leading-snug">
                                     {t('contact.address')}
                                 </span>
                             </div>
-                            <div className="flex gap-3 items-center">
-                                <Phone className="h-5 w-5 text-gold flex-shrink-0" />
+                            <div className="flex gap-1.5 lg:gap-2 items-center">
+                                <Phone className="h-3.5 w-3.5 lg:h-5 lg:w-5 text-gold shrink-0" />
                                 <a
                                     href="tel:+998943157579"
-                                    className="text-ivory/70 hover:text-gold transition-colors text-sm"
+                                    className="text-ivory/75 hover:text-gold transition-colors text-[0.66rem] lg:text-sm tabular-nums"
                                 >
                                     +998 94 315 75 79
                                 </a>
                             </div>
-                            <div className="flex gap-3 items-center">
-                                <Mail className="h-5 w-5 text-gold flex-shrink-0" />
+                            <div className="flex gap-1.5 lg:gap-2 items-center">
+                                <Mail className="h-3.5 w-3.5 lg:h-5 lg:w-5 text-gold shrink-0" />
                                 <a
                                     href="mailto:xorazmtour@gmail.com"
-                                    className="text-ivory/70 hover:text-gold transition-colors text-sm"
+                                    className="text-ivory/75 hover:text-gold transition-colors text-[0.66rem] lg:text-sm"
                                 >
                                     xorazmtour@gmail.com
                                 </a>
                             </div>
-                            <div className="flex gap-3 items-center">
-                                <Send className="h-5 w-5 text-gold flex-shrink-0" />
+                            <div className="flex gap-1.5 lg:gap-2 items-center">
+                                <Send className="h-3.5 w-3.5 lg:h-5 lg:w-5 text-gold shrink-0" />
                                 <a
                                     href="https://t.me/xorazmtourandtravels"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="text-ivory/70 hover:text-gold transition-colors text-sm"
+                                    className="text-ivory/75 hover:text-gold transition-colors text-[0.66rem] lg:text-sm"
                                 >
                                     @xorazmtourandtravels
                                 </a>
@@ -216,13 +230,13 @@ export default function Footer() {
 
                     {/* Newsletter */}
                     <div>
-                        <h3 className="text-lg font-serif font-bold text-gold mb-6">
+                        <h3 className="text-[0.78rem] lg:text-lg font-serif font-bold text-gold mb-1 lg:mb-4">
                             {t('footer.newsletter')}
                         </h3>
-                        <p className="text-ivory/70 text-sm mb-4">
+                        <p className="text-ivory/70 text-[0.65rem] lg:text-sm mb-2 lg:mb-4 leading-snug">
                             {t('footer.newsletter_text')}
                         </p>
-                        <form onSubmit={handleSubscribe} className="space-y-3">
+                        <form onSubmit={handleSubscribe} className="space-y-2">
                             <input
                                 type="text"
                                 name="website"
@@ -233,21 +247,23 @@ export default function Footer() {
                                 aria-hidden="true"
                                 className="hidden"
                             />
-                            <input
-                                type="email"
-                                value={email}
-                                onChange={(e) => setEmail(e.target.value)}
-                                placeholder={t('footer.email_placeholder')}
-                                className="w-full px-4 py-3 bg-navy-light border border-gold/30 rounded-lg text-ivory placeholder-ivory/50 focus:outline-none focus:border-gold transition-colors text-sm"
-                                required
-                            />
-                            <button
-                                type="submit"
-                                disabled={isSubscribing}
-                                className="w-full px-4 py-3 bg-gold text-navy font-semibold rounded-lg hover:bg-gold/90 disabled:opacity-50 transition-all duration-300 text-sm"
-                            >
-                                {isSubscribing ? t('footer.subscribing') : t('footer.subscribe')}
-                            </button>
+                            <div className="flex flex-row lg:flex-col gap-2 lg:gap-2.5">
+                                <input
+                                    type="email"
+                                    value={email}
+                                    onChange={(e) => setEmail(e.target.value)}
+                                    placeholder={t('footer.email_placeholder')}
+                                    className="min-w-0 flex-1 px-3 py-1.5 lg:px-4 lg:py-2.5 bg-navy-light border border-gold/30 rounded-lg text-ivory placeholder-ivory/50 focus:outline-none focus:border-gold transition-colors text-[0.68rem] lg:text-sm"
+                                    required
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={isSubscribing}
+                                    className="shrink-0 px-3 py-1.5 lg:w-full lg:px-4 lg:py-2.5 bg-gold text-navy font-semibold rounded-lg hover:bg-gold/90 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 text-[0.66rem] lg:text-sm whitespace-nowrap focus-visible:outline-2 focus-visible:outline-gold focus-visible:outline-offset-2"
+                                >
+                                    {isSubscribing ? t('footer.subscribing') : t('footer.subscribe')}
+                                </button>
+                            </div>
                             {newsletterFeedback && (
                                 <p
                                     role="status"
@@ -265,14 +281,14 @@ export default function Footer() {
                 </div>
 
                 {/* Divider */}
-                <div className="h-px bg-gradient-to-r from-gold/0 via-gold/50 to-gold/0 my-12" />
+                <div className="h-px bg-gradient-to-r from-gold/0 via-gold/50 to-gold/0 my-3.5 lg:my-8" />
 
                 {/* Bottom bar */}
-                <div className="flex flex-col md:flex-row items-center justify-between">
-                    <p className="text-ivory/50 text-xs text-center md:text-left mb-4 md:mb-0">
+                <div className="flex flex-col md:flex-row items-center justify-between gap-1.5 md:gap-4 text-center md:text-left">
+                    <p className="text-ivory/50 text-[0.6rem] lg:text-xs">
                         &copy; {new Date().getFullYear()} XORAZM TOUR AND TRAVELS. {t('footer.rights')}
                     </p>
-                    <div className="flex gap-6 text-ivory/50 text-xs">
+                    <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-ivory/60 text-[0.62rem] lg:text-xs">
                         <Link href={`/${locale}/privacy`} className="hover:text-gold transition-colors">
                             {t('footer.privacy_policy') || 'Privacy Policy'}
                         </Link>
@@ -280,7 +296,7 @@ export default function Footer() {
                             {t('footer.terms_of_service') || 'Terms of Service'}
                         </Link>
                     </div>
-                    <div className="flex items-center gap-1 text-ivory/50 text-xs mt-4 md:mt-0">
+                    <div className="flex items-center gap-1 text-ivory/50 text-[0.6rem] lg:text-xs">
                         {t('footer.made_in') || 'Crafted in Khiva, Xorazm'} <Heart className="h-3 w-3 text-gold" />
                     </div>
                 </div>
