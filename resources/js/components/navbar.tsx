@@ -71,7 +71,7 @@ export default function MainNavbar() {
                 className="fixed top-0 left-0 right-0 z-50 bg-navy/98 backdrop-blur-md shadow-lg border-b border-gold/20 transition-all duration-300"
             >
                 <div className="mx-auto max-w-[1440px] px-3 sm:px-5 lg:px-6">
-                    <div className="flex h-16 lg:h-20 items-center justify-between gap-2 xl:gap-4">
+                    <div className="flex h-16 lg:h-[76px] items-center justify-between gap-3 xl:gap-4">
                         <Link
                             href={`/${locale}`}
                             className="flex items-center gap-2 sm:gap-2.5 shrink-0"
@@ -79,27 +79,27 @@ export default function MainNavbar() {
                             <img
                                 src="/images/logo_transparent.png"
                                 alt="XORAZM TOUR AND TRAVELS Logo"
-                                className="h-11 sm:h-12 lg:h-12 xl:h-14 w-auto object-contain py-1 shrink-0"
+                                className="h-11 sm:h-12 lg:h-[46px] xl:h-[52px] w-auto object-contain py-1 shrink-0"
                             />
                             <div className="flex flex-col font-serif font-bold tracking-wider leading-tight">
-                                <span className="text-white text-sm sm:text-base lg:text-sm xl:text-base whitespace-nowrap">
+                                <span className="text-white text-sm sm:text-base lg:text-[15px] xl:text-[17px] whitespace-nowrap">
                                     XORAZM TOUR
                                 </span>
-                                <span className="text-gold text-[10px] sm:text-xs lg:text-[10px] xl:text-xs whitespace-nowrap">
+                                <span className="text-gold text-[10px] sm:text-xs lg:text-[10px] xl:text-[11px] whitespace-nowrap">
                                     AND TRAVELS
                                 </span>
                             </div>
                         </Link>
 
-                        {/* Desktop Nav: balanced spacing so all 8 localized labels fit cleanly without clipping */}
-                        <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-2.5 lg:gap-3 xl:gap-4 2xl:gap-5 mx-1 xl:mx-3">
+                        {/* Desktop Nav: explicit px sizing so 23px root html font-size never causes link overflow */}
+                        <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center gap-[12px] xl:gap-[20px] 2xl:gap-[24px] mx-2">
                             {navLinks.map((link) => {
                                 const active = isRouteActive(link.href);
                                 return (
                                     <Link
                                         key={link.href}
                                         href={link.href}
-                                        className={`relative text-[10.5px] xl:text-xs font-bold uppercase tracking-[0.03em] xl:tracking-[0.06em] transition-colors duration-300 py-2 group whitespace-nowrap shrink-0 ${
+                                        className={`relative text-[11px] xl:text-[12.5px] font-bold uppercase tracking-[0.04em] xl:tracking-[0.06em] transition-colors duration-300 py-2 group whitespace-nowrap shrink-0 ${
                                             active ? 'text-gold' : 'text-white/90 hover:text-gold'
                                         }`}
                                     >
