@@ -27,8 +27,8 @@ function Show({ festival, locale }: Props) {
     const lat = festival.latitude ? Number(festival.latitude) : null;
     const lon = festival.longitude ? Number(festival.longitude) : null;
     const hasCoords = lat !== null && lon !== null && Number.isFinite(lat) && Number.isFinite(lon);
-    const osmMapUrl = hasCoords
-        ? `https://www.openstreetmap.org/export/embed.html?bbox=${(lon - 0.006).toFixed(4)}%2C${(lat - 0.006).toFixed(4)}%2C${(lon + 0.006).toFixed(4)}%2C${(lat + 0.006).toFixed(4)}&layer=mapnik&marker=${lat.toFixed(4)}%2C${lon.toFixed(4)}`
+    const googleMapUrl = hasCoords
+        ? `https://maps.google.com/maps?q=${lat.toFixed(6)},${lon.toFixed(6)}&z=14&output=embed`
         : null;
 
     return (
@@ -159,15 +159,16 @@ function Show({ festival, locale }: Props) {
             </div>
 
             {/* Map Section */}
-            {osmMapUrl && (
-                <section className="relative h-96 bg-gray-200 overflow-hidden border-t-4 border-b-4 border-gold mt-24">
+            {googleMapUrl && (
+                <section className="relative h-48 sm:h-80 bg-gray-200 overflow-hidden border-t-4 border-b-4 border-gold mt-10 sm:mt-16">
                     <iframe
                         title={`${translation?.title || festival.slug} Location Map`}
-                        src={osmMapUrl}
+                        src={googleMapUrl}
                         width="100%"
                         height="100%"
                         style={{ border: 0 }}
                         loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
                     />
                 </section>
             )}

@@ -84,7 +84,7 @@ export default function Contact() {
             icon: MapPin,
             label: t('contact.address_label'),
             value: t('contact.address'),
-            href: 'https://www.openstreetmap.org/?mlat=41.3775&mlon=60.3594#map=15/41.3775/60.3594',
+            href: 'https://www.google.com/maps?q=41.3775,60.3594',
         },
         {
             icon: Phone,
@@ -341,27 +341,28 @@ export default function Contact() {
                     </div>
 
                     {/* Interactive Khiva Location Map */}
-                    <div className="mt-12 rounded-2xl overflow-hidden border border-gold/30 bg-white shadow-lg">
-                        <div className="px-6 py-4 bg-navy text-ivory flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gold/20">
+                    <div className="mt-8 sm:mt-12 rounded-2xl overflow-hidden border border-gold/30 bg-white shadow-lg">
+                        <div className="px-4 py-3 sm:px-6 sm:py-4 bg-navy text-ivory flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gold/20">
                             <div className="flex items-center gap-2">
-                                <MapPin className="w-5 h-5 text-gold" />
-                                <h4 className="font-serif text-lg font-bold">{t('contact.map_title')}</h4>
+                                <MapPin className="w-4 h-4 sm:w-5 sm:h-5 text-gold" />
+                                <h4 className="font-serif text-base sm:text-lg font-bold">{t('contact.map_title')}</h4>
                             </div>
                             <a
-                                href="https://www.openstreetmap.org/?mlat=41.3775&mlon=60.3594#map=15/41.3775/60.3594"
+                                href="https://www.google.com/maps?q=41.3775,60.3594"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="text-xs font-bold uppercase tracking-wider text-gold hover:underline"
+                                className="text-[0.65rem] sm:text-xs font-bold uppercase tracking-wider text-gold hover:underline"
                             >
                                 {t('contact.map_open')}
                             </a>
                         </div>
-                        <div className="h-72 sm:h-80 w-full">
+                        <div className="h-48 sm:h-80 w-full">
                             <iframe
                                 title={t('contact.map_title')}
-                                src="https://www.openstreetmap.org/export/embed.html?bbox=60.335%2C41.365%2C60.385%2C41.390&layer=mapnik&marker=41.3775%2C60.3594"
+                                src="https://maps.google.com/maps?q=41.3775,60.3594&z=15&output=embed"
                                 className="w-full h-full border-0"
                                 loading="lazy"
+                                referrerPolicy="no-referrer-when-downgrade"
                             />
                         </div>
                     </div>

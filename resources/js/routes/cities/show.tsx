@@ -205,9 +205,20 @@ function Show({ city }: Props) {
                                                                     animate={{ opacity: 1, height: 'auto' }}
                                                                     exit={{ opacity: 0, height: 0 }}
                                                                     transition={{ duration: 0.25 }}
-                                                                    className="pl-9 sm:pl-11 pr-2 pb-1 overflow-hidden"
+                                                                    className="pl-0 sm:pl-11 pr-0 sm:pr-2 pb-1 overflow-hidden"
                                                                 >
-                                                                    <p className="text-ivory/80 text-[0.7rem] sm:text-sm leading-relaxed border-t border-gold/10 pt-2 mt-1">
+                                                                    {dest.image && (
+                                                                        <div className="lg:hidden mt-2 mb-2.5 h-40 sm:h-48 rounded-lg overflow-hidden border border-gold/30 shadow-sm">
+                                                                            <img
+                                                                                src={dest.image}
+                                                                                alt={dest.title}
+                                                                                loading="lazy"
+                                                                                decoding="async"
+                                                                                className="w-full h-full object-cover"
+                                                                            />
+                                                                        </div>
+                                                                    )}
+                                                                    <p className="text-ivory/85 text-[0.72rem] sm:text-sm leading-relaxed border-t border-gold/10 pt-2 mt-1">
                                                                         {dest.description}
                                                                     </p>
                                                                 </motion.div>
@@ -221,8 +232,8 @@ function Show({ city }: Props) {
                                 </div>
                             </div>
 
-                            {/* Right Column: One constant sticky image frame */}
-                            <div className="itinerary-image-container">
+                            {/* Right Column: One constant sticky image frame (desktop only; mobile shows inline inside active step) */}
+                            <div className="itinerary-image-container hidden lg:block">
                                 <div className="itinerary-sticky-image-frame">
                                     <AnimatePresence mode="wait">
                                         {activeDest?.image ? (
@@ -308,7 +319,7 @@ function Show({ city }: Props) {
 
             {/* Map Section */}
             {city.latitude && city.longitude && (
-                <section className="relative h-64 sm:h-96 bg-gray-200 overflow-hidden border-t-4 border-b-4 border-gold mt-10 sm:mt-20">
+                <section className="relative h-48 sm:h-80 bg-gray-200 overflow-hidden border-t-4 border-b-4 border-gold mt-8 sm:mt-16">
                     <iframe
                         title={`${translation.name} Location Map`}
                         src={`https://maps.google.com/maps?q=${city.latitude},${city.longitude}&z=13&output=embed`}

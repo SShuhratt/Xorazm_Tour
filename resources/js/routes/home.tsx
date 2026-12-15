@@ -32,16 +32,8 @@ function Home({ featuredTours, cities, festivals, hotels, locale }: Props) {
     };
 
     return (
-        <div
-            className="bg-ivory"
-            style={{
-                backgroundImage: 'url(/XT_content/khiva/Photos/hero_background.jpg)',
-                backgroundAttachment: 'fixed',
-                backgroundPosition: 'center',
-                backgroundSize: 'cover',
-            }}
-        >
-            <div className="bg-ivory/95 backdrop-blur-sm">
+        <div className="bg-ivory">
+            <div>
                 <IntroPreloader />
                 <Head title="Discover Ancient Uzbekistan" />
 

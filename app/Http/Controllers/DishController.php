@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Dish;
+use App\Support\PublicCatalogCache;
 use Inertia\Inertia;
 
 class DishController extends Controller
@@ -10,9 +11,15 @@ class DishController extends Controller
     public function index(string $locale)
     {
         app()->setLocale($locale);
-        $dishes = Dish::with(['translations', 'mainImage', 'images'])
+        $locales = PublicCatalogCache::locales($locale);
+
+        $dishes = PublicCatalogCache::remember("dishes:index:{$locale}", static fn () => Dish::with([
+            'translations' => static fn ($q) => $q->whereIn('locale', $locales),
+            'mainImage',
+            'images',
+        ])
             ->where('status', true)
-            ->get();
+            ->get());
 
         return Inertia::render('dishes/index', [
             'dbDishes' => $dishes,
@@ -22,7 +29,13 @@ class DishController extends Controller
     public function show(string $locale, string $slug)
     {
         app()->setLocale($locale);
-        $dish = Dish::with(['translations', 'mainImage', 'images'])
+        $locales = PublicCatalogCache::locales($locale);
+
+        $dish = Dish::with([
+            'translations' => static fn ($q) => $q->whereIn('locale', $locales),
+            'mainImage',
+            'images',
+        ])
             ->where('slug', $slug)
             ->where('status', true)
             ->first();

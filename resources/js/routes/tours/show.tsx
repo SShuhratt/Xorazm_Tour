@@ -360,9 +360,26 @@ function Show({ tour }: Props) {
                                                                 animate={{ opacity: 1, height: 'auto' }}
                                                                 exit={{ opacity: 0, height: 0 }}
                                                                 transition={{ duration: 0.25 }}
-                                                                className="pl-9 sm:pl-11 pr-2 pb-1 overflow-hidden"
+                                                                className="pl-0 sm:pl-11 pr-0 sm:pr-2 pb-1 overflow-hidden"
                                                             >
-                                                                <p className="text-ivory/80 text-[0.7rem] sm:text-xs leading-relaxed border-t border-gold/10 pt-2 mt-1">
+                                                                {eventImg && (
+                                                                    <div
+                                                                        className="lg:hidden mt-2 mb-2.5 h-40 sm:h-48 rounded-lg overflow-hidden border border-gold/30 shadow-sm cursor-pointer"
+                                                                        onClick={(e) => {
+                                                                            e.stopPropagation();
+                                                                            setIsModalOpen(true);
+                                                                        }}
+                                                                    >
+                                                                        <img
+                                                                            src={eventImg.path}
+                                                                            alt={et.title}
+                                                                            loading="lazy"
+                                                                            decoding="async"
+                                                                            className="w-full h-full object-cover"
+                                                                        />
+                                                                    </div>
+                                                                )}
+                                                                <p className="text-ivory/85 text-[0.72rem] sm:text-xs leading-relaxed border-t border-gold/10 pt-2 mt-1">
                                                                     {et.description}
                                                                 </p>
                                                             </motion.div>
@@ -377,8 +394,8 @@ function Show({ tour }: Props) {
                         </div>
                     </div>
 
-                    {/* Right Column: One constant sticky image frame */}
-                    <div className="itinerary-image-container">
+                    {/* Right Column: One constant sticky image frame (desktop only; mobile shows inline inside active step) */}
+                    <div className="itinerary-image-container hidden lg:block">
                         <div className="itinerary-sticky-image-frame group cursor-pointer relative" onClick={() => activeImage && setIsModalOpen(true)}>
                             <AnimatePresence mode="wait">
                                 {activeImage ? (
@@ -436,38 +453,70 @@ function Show({ tour }: Props) {
                 )}
 
                 {/* Transport Section */}
-                <section className="mt-28 pt-12 border-t border-gold/20">
-                    <h3 className="font-serif text-3xl text-navy mb-8">{t('tours.transport_comfort')}</h3>
+                <section className="mt-14 sm:mt-24 pt-8 sm:pt-12 border-t border-gold/20">
+                    <h3 className="font-serif text-xl sm:text-3xl text-navy mb-5 sm:mb-8">{t('tours.transport_comfort')}</h3>
                     
                     {tourT?.custom_transport && (
-                        <div className="mb-6 p-5 bg-gold/10 border border-gold/30 rounded-2xl flex items-center gap-4">
-                            <div className="w-12 h-12 bg-navy text-gold rounded-xl flex items-center justify-center text-xl shrink-0">
-                                ✈️
+                        <div className="mb-4 sm:mb-6 p-3.5 sm:p-5 bg-gold/10 border border-gold/30 rounded-xl sm:rounded-2xl flex items-center gap-3.5 sm:gap-4">
+                            <div className="w-16 h-12 sm:w-20 sm:h-14 rounded-lg overflow-hidden border border-gold/30 bg-navy shrink-0 shadow-sm">
+                                <img
+                                    src={tour.transports?.[0]?.main_image?.path || '/XT_content/transports/afrosiyob_train.jpg'}
+                                    alt={tourT.custom_transport}
+                                    loading="lazy"
+                                    decoding="async"
+                                    className="w-full h-full object-cover"
+                                />
                             </div>
-                            <div>
-                                <span className="text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
+                            <div className="min-w-0">
+                                <span className="text-[0.58rem] sm:text-[10px] uppercase font-bold text-slate-500 tracking-wider block">
                                     {t('tours.custom_transport_info')}
                                 </span>
-                                <p className="font-serif font-bold text-navy text-lg">{tourT.custom_transport}</p>
+                                <p className="font-serif font-bold text-navy text-sm sm:text-lg leading-snug">{tourT.custom_transport}</p>
                             </div>
                         </div>
                     )}
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5 sm:gap-5">
                         {tour.transports?.map((transport) => {
                             const transT = transport.translations.find(tt => tt.locale === locale)
                                 || transport.translations.find(tt => tt.locale === 'en')
                                 || transport.translations[0];
+                            const fallbackImg = `/XT_content/transports/${
+                                transport.slug.includes('train') || transport.slug.includes('afrosiyob')
+                                    ? 'afrosiyob_train.jpg'
+                                    : transport.slug.includes('flight') || transport.slug.includes('plane')
+                                    ? 'domestic_flight.jpg'
+                                    : transport.slug.includes('bus') && !transport.slug.includes('mini')
+                                    ? 'tourist_bus.jpg'
+                                    : transport.slug.includes('minivan')
+                                    ? 'minivan.jpg'
+                                    : transport.slug.includes('sedan')
+                                    ? 'sedan.jpg'
+                                    : 'minibus.jpg'
+                            }`;
+                            const transportImg = transport.main_image?.path || fallbackImg;
                             return (
-                                <div key={transport.id} className="flex items-center gap-6 bg-white p-6 rounded-2xl border border-gold/15 shadow-md hover:border-gold/40 hover:shadow-xl transition-all duration-300">
-                                    <div className="w-16 h-16 bg-gold/10 rounded-full flex items-center justify-center text-3xl border border-gold/20 text-gold">
-                                        🚍
+                                <Link
+                                    key={transport.id}
+                                    href={`/${locale}/transports/${transport.slug}`}
+                                    className="group flex items-center gap-3.5 sm:gap-4 bg-white p-3.5 sm:p-4 rounded-xl border border-gold/20 shadow-sm hover:border-gold/50 hover:shadow-md transition-all duration-300"
+                                >
+                                    <div className="w-20 h-14 sm:w-24 sm:h-16 rounded-lg overflow-hidden border border-gold/25 bg-navy/5 shrink-0">
+                                        <img
+                                            src={transportImg}
+                                            alt={transT?.name || transport.slug}
+                                            loading="lazy"
+                                            decoding="async"
+                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                        />
                                     </div>
-                                    <div>
-                                        <p className="text-xs uppercase tracking-widest text-gray-400 font-bold mb-1">{t('tours.included_transport')}</p>
-                                        <p className="text-lg font-serif text-navy font-bold">{transT?.name || transport.slug}</p>
+                                    <div className="min-w-0">
+                                        <p className="text-[0.58rem] sm:text-[10px] uppercase tracking-widest text-gray-400 font-bold mb-0.5">{t('tours.included_transport')}</p>
+                                        <p className="text-sm sm:text-base font-serif text-navy font-bold leading-snug group-hover:text-gold transition-colors truncate">
+                                            {transT?.name || transport.slug}
+                                        </p>
                                     </div>
-                                </div>
+                                </Link>
                             );
                         })}
                     </div>

@@ -48,7 +48,7 @@ function Show({ hotel, locale }: Props) {
     const lon = hotel.longitude ? Number(hotel.longitude) : null;
     const hasCoords = lat !== null && lon !== null && Number.isFinite(lat) && Number.isFinite(lon);
     const mapUrl = hasCoords
-        ? `https://www.openstreetmap.org/export/embed.html?bbox=${(lon - 0.003).toFixed(4)}%2C${(lat - 0.003).toFixed(4)}%2C${(lon + 0.003).toFixed(4)}%2C${(lat + 0.003).toFixed(4)}&layer=mapnik&marker=${lat.toFixed(4)}%2C${lon.toFixed(4)}`
+        ? `https://maps.google.com/maps?q=${lat.toFixed(6)},${lon.toFixed(6)}&z=15&output=embed`
         : null;
 
     return (

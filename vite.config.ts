@@ -20,6 +20,20 @@ export default defineConfig({
     esbuild: {
         jsx: 'automatic',
     },
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks(id) {
+                    if (id.includes('node_modules/react/') || id.includes('node_modules/react-dom/')) {
+                        return 'vendor-react';
+                    }
+                    if (id.includes('node_modules/framer-motion') || id.includes('node_modules/motion-')) {
+                        return 'vendor-motion';
+                    }
+                },
+            },
+        },
+    },
     server: {
         host: '0.0.0.0',
         port: 5173,

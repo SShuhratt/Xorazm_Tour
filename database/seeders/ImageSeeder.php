@@ -162,20 +162,52 @@ class ImageSeeder extends Seeder
             ],
             'hotel' => [
                 'orient-star-khiva' => [
-                    'XT_content/khiva/Photos/khiva_main.jpg',
+                    'XT_content/hotels/orient-star-khiva.jpg',
                     'XT_content/khiva/Photos/khiva5.jpg',
                 ],
                 'asia-khiva' => [
+                    'XT_content/hotels/asia-khiva.jpg',
                     'XT_content/khiva/Photos/khiva3.jpg',
-                    'XT_content/khiva/Photos/khiva4.jpg',
                 ],
-                'hyatt-regency' => [
-                    'XT_content/other/photo_2023-03-17_13-56-03.jpg',
-                    'XT_content/other/photo_2025-12-31_23-14-44.jpg',
+                'zarafshan-khiva' => [
+                    'XT_content/hotels/zarafshan-khiva.jpg',
+                    'XT_content/khiva/Photos/khiva_main.jpg',
                 ],
                 'registan-plaza' => [
+                    'XT_content/hotels/registan-plaza.jpg',
                     'XT_content/samarkand/photos/samarkand6.jpg',
-                    'XT_content/other/photo_2025-12-31_23-15-30.jpg',
+                ],
+                'emirhan-hotel' => [
+                    'XT_content/hotels/emirhan-hotel.jpg',
+                    'XT_content/samarkand/photos/samarkand2.jpg',
+                ],
+                'silk-road-empire' => [
+                    'XT_content/hotels/silk-road-empire.jpg',
+                    'XT_content/samarkand/photos/samarkand6.jpg',
+                ],
+                'lyabi-house' => [
+                    'XT_content/hotels/lyabi-house.jpg',
+                    'XT_content/bukhara/photos/bukhara1.jpg',
+                ],
+                'komil-hotel' => [
+                    'XT_content/hotels/komil-hotel.jpg',
+                    'XT_content/bukhara/photos/bukhara2.jpg',
+                ],
+                'amulett-hotel' => [
+                    'XT_content/hotels/amulett-hotel.jpg',
+                    'XT_content/bukhara/photos/bukhara4.jpg',
+                ],
+                'hyatt-regency' => [
+                    'XT_content/hotels/hyatt-regency.jpg',
+                    'XT_content/toshkent/photos/photo_2025-12-31_23-17-37.jpg',
+                ],
+                'lotte-hotel' => [
+                    'XT_content/hotels/lotte-hotel.jpg',
+                    'XT_content/toshkent/photos/photo_2025-12-31_23-17-37.jpg',
+                ],
+                'city-palace' => [
+                    'XT_content/hotels/city-palace.jpg',
+                    'XT_content/toshkent/photos/photo_2025-12-31_23-17-37.jpg',
                 ],
             ],
             'festival' => [

@@ -149,7 +149,7 @@
         "generic_error": "Failed to send message. Please check your inputs and try again.",
         "network_error": "Network error occurred. Please try again later.",
         "map_title": "Find Us in Historic Khiva",
-        "map_open": "Open in OpenStreetMap",
+        "map_open": "Open in Google Maps",
         "address": "Khiva, Xorazm Region, Uzbekistan",
         "phone": "+998 94 315 75 79",
         "email_address": "xorazmtour@gmail.com",

@@ -54,7 +54,9 @@ class Tour extends Model
     public function images(): MorphMany
     {
         return $this->morphMany(Image::class, 'imageable')
-            ->orderBy('order');
+            ->orderByDesc('is_main')
+            ->orderBy('order')
+            ->orderBy('id');
     }
 
     public function mainImage()

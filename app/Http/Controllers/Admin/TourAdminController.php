@@ -213,6 +213,8 @@ class TourAdminController extends Controller
             }
         });
 
+        \App\Support\PublicCatalogCache::flush();
+
         return back()->with('success', 'Tour display order updated.');
     }
 

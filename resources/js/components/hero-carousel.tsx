@@ -143,19 +143,22 @@ export default function HeroCarousel({
     const badge = typeBadges[currentItem.type];
 
     return (
-        <section className="relative min-h-[600px] md:h-screen w-full flex items-center justify-center overflow-hidden pt-20">
-            <AnimatePresence mode="wait">
+        <section className="relative min-h-[540px] md:h-[88vh] max-h-[820px] w-full flex items-center justify-center overflow-hidden bg-navy">
+            <AnimatePresence mode="wait" initial={false}>
                 <motion.div
                     key={currentIndex}
-                    initial={{ opacity: 0, scale: 1.1 }}
+                    initial={{ opacity: 0, scale: 1.04 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 1 }}
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.6 }}
                     className="absolute inset-0 z-0"
                 >
                     <img
                         src={currentItem.image}
                         alt={currentItem.title}
+                        fetchPriority={currentIndex === 0 ? 'high' : 'auto'}
+                        loading="eager"
+                        decoding="async"
                         className="w-full h-full object-cover"
                     />
                     <div className="absolute inset-0 bg-gradient-to-r from-navy/80 via-navy/50 to-navy/40" />
@@ -163,7 +166,7 @@ export default function HeroCarousel({
             </AnimatePresence>
  
             {/* Content */}
-            <div className="relative z-10 text-center px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto">
+            <div className="relative z-10 text-center px-4 sm:px-6 lg:px-8 pt-6 pb-16 sm:pb-14 max-w-4xl mx-auto">
                 <motion.div
                     key={`badge-${currentIndex}`}
                     initial={{ opacity: 0, y: -20 }}
