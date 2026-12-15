@@ -15,6 +15,10 @@ class TourScheduleSeeder extends Seeder
         $tours = Tour::with('translations')->get();
 
         foreach ($tours as $tour) {
+            if ($tour->schedules()->exists()) {
+                continue;
+            }
+
             $duration = $tour->translations
                 ->where('locale', 'en')
                 ->first()?->duration ?? 1;
