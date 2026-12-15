@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\HasTranslations;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -20,6 +21,7 @@ class Tour extends Model
         'slug',
         'status',
         'category',
+        'sort_order',
         'cost',
         'max_group_size',
         'single_supplement',
@@ -27,10 +29,22 @@ class Tour extends Model
     ];
 
     protected $casts = [
+        'sort_order' => 'integer',
         'pricing_tiers' => 'array',
         'single_supplement' => 'decimal:2',
         'max_group_size' => 'integer',
     ];
+
+    /**
+     * Order tours by admin-configured display order, with newest tours first.
+     */
+    public function scopeOrdered(Builder $query): Builder
+    {
+        return $query
+            ->orderBy('sort_order')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+    }
 
     public function translations(): HasMany
     {

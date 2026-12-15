@@ -49,7 +49,7 @@ class SitemapController extends Controller
         }
 
         $dynamicCollections = [
-            ['prefix' => '/tours/', 'items' => Tour::where('status', 'active')->get(['slug', 'updated_at']), 'priority' => '0.8'],
+            ['prefix' => '/tours/', 'items' => Tour::where('status', 'active')->ordered()->get(['slug', 'updated_at']), 'priority' => '0.8'],
             ['prefix' => '/cities/', 'items' => City::where('status', true)->get(['slug', 'updated_at']), 'priority' => '0.8'],
             ['prefix' => '/festivals/', 'items' => Festival::where('status', true)->get(['slug', 'updated_at']), 'priority' => '0.7'],
             ['prefix' => '/hotels/', 'items' => Hotel::where('status', true)->get(['slug', 'updated_at']), 'priority' => '0.7'],

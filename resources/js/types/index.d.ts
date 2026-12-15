@@ -182,6 +182,7 @@ export interface Tour {
     slug: string;
     status: string;
     category?: 'cultural' | 'adventure' | 'premium' | string | null;
+    sort_order?: number;
     cost: number;
     max_group_size?: number | null;
     single_supplement?: number | string | null;

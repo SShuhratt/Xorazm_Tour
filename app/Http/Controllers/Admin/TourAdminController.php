@@ -23,7 +23,7 @@ class TourAdminController extends Controller
     public function index()
     {
         $tours = Tour::with(['translations', 'mainImage', 'images', 'cities', 'hotels', 'transports', 'schedules.translations', 'schedules.images', 'schedules.mainImage'])
-            ->orderBy('id', 'desc')
+            ->ordered()
             ->get();
 
         return Inertia::render('admin/tours/index', [
@@ -47,6 +47,7 @@ class TourAdminController extends Controller
             'slug' => 'nullable|string|unique:tours,slug',
             'status' => 'required|boolean',
             'category' => ['nullable', 'string', Rule::in(['cultural', 'adventure', 'premium'])],
+            'sort_order' => 'nullable|integer|min:1|max:10000',
             'max_group_size' => 'nullable|integer|min:1|max:500',
             'cost' => 'nullable|numeric',
             'single_supplement' => 'nullable|numeric',
@@ -70,10 +71,21 @@ class TourAdminController extends Controller
         $cost = $this->resolveTourCost($request, $pricingTiers);
 
         DB::transaction(function () use ($request, $slug, $pricingTiers, $cost) {
+            if ($request->filled('sort_order')) {
+                $sortOrder = (int) $request->input('sort_order');
+            } else {
+                $minOrder = Tour::min('sort_order');
+                if ($minOrder !== null && $minOrder <= 1) {
+                    Tour::query()->increment('sort_order', 2 - $minOrder);
+                }
+                $sortOrder = 1;
+            }
+
             $tour = Tour::create([
                 'slug' => $slug,
                 'status' => $request->boolean('status', true) ? 'active' : 'inactive',
                 'category' => $request->input('category') ?: 'cultural',
+                'sort_order' => $sortOrder,
                 'max_group_size' => $request->input('max_group_size'),
                 'cost' => $cost,
                 'single_supplement' => $request->input('single_supplement'),
@@ -110,6 +122,7 @@ class TourAdminController extends Controller
             'slug' => 'required|string|unique:tours,slug,' . $tour->id,
             'status' => 'required|boolean',
             'category' => ['nullable', 'string', Rule::in(['cultural', 'adventure', 'premium'])],
+            'sort_order' => 'nullable|integer|min:1|max:10000',
             'max_group_size' => 'nullable|integer|min:1|max:500',
             'cost' => 'nullable|numeric',
             'single_supplement' => 'nullable|numeric',
@@ -131,6 +144,7 @@ class TourAdminController extends Controller
                 'slug' => $request->input('slug'),
                 'status' => $request->boolean('status') ? 'active' : 'inactive',
                 'category' => $request->input('category') ?: ($tour->category ?: 'cultural'),
+                'sort_order' => $request->filled('sort_order') ? (int) $request->input('sort_order') : $tour->sort_order,
                 'max_group_size' => $request->input('max_group_size'),
                 'cost' => $cost,
                 'single_supplement' => $request->input('single_supplement'),
@@ -168,6 +182,38 @@ class TourAdminController extends Controller
         });
 
         return redirect()->route('admin.tours.index')->with('success', 'Tour deleted successfully.');
+    }
+
+    public function reorder(Request $request)
+    {
+        $validated = $request->validate([
+            'reset_latest' => 'nullable|boolean',
+            'tour_ids' => 'required_unless:reset_latest,true|array|min:1',
+            'tour_ids.*' => 'integer|exists:tours,id',
+        ]);
+
+        DB::transaction(function () use ($request, $validated) {
+            if ($request->boolean('reset_latest')) {
+                $allIds = Tour::query()
+                    ->orderByDesc('created_at')
+                    ->orderByDesc('id')
+                    ->pluck('id')
+                    ->all();
+            } else {
+                $orderedIds = array_values(array_unique(array_map('intval', $validated['tour_ids'])));
+                $remainingIds = Tour::whereNotIn('id', $orderedIds)
+                    ->ordered()
+                    ->pluck('id')
+                    ->all();
+                $allIds = array_merge($orderedIds, $remainingIds);
+            }
+
+            foreach ($allIds as $index => $id) {
+                Tour::whereKey($id)->update(['sort_order' => $index + 1]);
+            }
+        });
+
+        return back()->with('success', 'Tour display order updated.');
     }
 
     private function filterPricingTiers(mixed $tiers): ?array

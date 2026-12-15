@@ -136,6 +136,7 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
     const { data, setData, post, processing, errors } = useForm({
         slug: tour?.slug || '',
         category: tour?.category || 'cultural',
+        sort_order: tour?.sort_order !== undefined && tour?.sort_order !== null ? String(tour.sort_order) : '',
         max_group_size: tour?.max_group_size !== undefined && tour?.max_group_size !== null ? String(tour.max_group_size) : '',
         cost: tour?.cost !== undefined && tour?.cost !== null ? String(tour.cost) : '',
         single_supplement: tour?.single_supplement !== undefined && tour?.single_supplement !== null ? String(tour.single_supplement) : '',
@@ -551,7 +552,7 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                             <DollarSign className="w-4 h-4" /> Tour Identifiers & Supplements
                         </h3>
 
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
                             <div>
                                 <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Slug URL</label>
                                 <input
@@ -602,6 +603,22 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                                     className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold"
                                 />
                                 <span className="text-[10px] text-slate-500 mt-1 block">Optional single supplement fee (e.g. $100 per person)</span>
+                            </div>
+
+                            <div>
+                                <label className="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">
+                                    Display Order
+                                </label>
+                                <input
+                                    type="number"
+                                    min={1}
+                                    max={10000}
+                                    value={data.sort_order}
+                                    onChange={(e) => setData('sort_order', e.target.value)}
+                                    placeholder="1 (top)"
+                                    className="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:border-gold tabular-nums"
+                                />
+                                <span className="text-[10px] text-slate-500 mt-1 block">1 = shown first. Blank on create places at top.</span>
                             </div>
                         </div>
                     </div>

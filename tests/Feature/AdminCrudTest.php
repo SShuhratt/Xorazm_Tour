@@ -155,4 +155,68 @@ class AdminCrudTest extends TestCase
         $img = Image::where('imageable_id', $city->id)->firstOrFail();
         Storage::disk('public')->assertExists($img->url);
     }
+
+    public function test_latest_tours_appear_first_and_admin_can_customize_order(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $makePayload = fn (string $title) => [
+            'status' => true,
+            'category' => 'cultural',
+            'cost' => 400,
+            'translations' => [
+                'en' => [
+                    'title' => $title,
+                    'duration' => '4 Days',
+                    'description' => 'Guided itinerary',
+                ],
+            ],
+        ];
+
+        $this->actingAs($admin)->post('/admin/tours', $makePayload('First Added Tour'))->assertRedirect('/admin/tours');
+        $this->actingAs($admin)->post('/admin/tours', $makePayload('Second Added Tour'))->assertRedirect('/admin/tours');
+        $this->actingAs($admin)->post('/admin/tours', $makePayload('Latest Added Tour'))->assertRedirect('/admin/tours');
+
+        // Newest added tour must appear first on both public tours index and home featuredTours
+        $publicIndex = $this->get('/en/tours')->assertStatus(200);
+        $publicIndex->assertInertia(fn ($page) => $page
+            ->where('tours.0.slug', 'latest-added-tour')
+            ->where('tours.1.slug', 'second-added-tour')
+            ->where('tours.2.slug', 'first-added-tour')
+        );
+
+        $this->get('/en')->assertStatus(200)->assertInertia(fn ($page) => $page
+            ->where('featuredTours.0.slug', 'latest-added-tour')
+            ->where('featuredTours.1.slug', 'second-added-tour')
+            ->where('featuredTours.2.slug', 'first-added-tour')
+        );
+
+        // Admin reorders custom positions
+        $first = Tour::where('slug', 'first-added-tour')->firstOrFail();
+        $second = Tour::where('slug', 'second-added-tour')->firstOrFail();
+        $latest = Tour::where('slug', 'latest-added-tour')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post('/admin/tours/reorder', [
+                'tour_ids' => [$first->id, $latest->id, $second->id],
+            ])
+            ->assertRedirect();
+
+        $this->get('/en/tours')->assertStatus(200)->assertInertia(fn ($page) => $page
+            ->where('tours.0.slug', 'first-added-tour')
+            ->where('tours.1.slug', 'latest-added-tour')
+            ->where('tours.2.slug', 'second-added-tour')
+        );
+
+        // Admin resets back to newest-first
+        $this->actingAs($admin)
+            ->post('/admin/tours/reorder', ['reset_latest' => true])
+            ->assertRedirect();
+
+        $this->get('/en/tours')->assertStatus(200)->assertInertia(fn ($page) => $page
+            ->where('tours.0.slug', 'latest-added-tour')
+            ->where('tours.1.slug', 'second-added-tour')
+            ->where('tours.2.slug', 'first-added-tour')
+        );
+    }
 }

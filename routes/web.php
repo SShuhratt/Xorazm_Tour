@@ -75,6 +75,7 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::get('/dashboard', [DashboardAdminController::class, 'index'])->name('dashboard');
 
     Route::resource('cities', CityAdminController::class)->except(['show']);
+    Route::post('tours/reorder', [TourAdminController::class, 'reorder'])->name('tours.reorder');
     Route::resource('tours', TourAdminController::class)->except(['show']);
     Route::resource('hotels', HotelAdminController::class)->except(['show']);
     Route::resource('festivals', FestivalAdminController::class)->except(['show']);

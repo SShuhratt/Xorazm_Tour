@@ -821,16 +821,27 @@ class TourSeeder extends Seeder
         ];
 
         foreach ($tours as $data) {
+            $existingTour = Tour::where('slug', $data['slug'])->first();
+            $attrs = [
+                'status' => 'active',
+                'category' => $data['category'] ?? 'cultural',
+                'cost'   => $data['cost'],
+                'max_group_size' => $data['max_group_size'] ?? null,
+                'single_supplement' => $data['single_supplement'] ?? null,
+                'pricing_tiers' => $data['pricing_tiers'] ?? null,
+            ];
+
+            if (!$existingTour) {
+                $minOrder = Tour::min('sort_order');
+                if ($minOrder !== null && $minOrder <= 1) {
+                    Tour::query()->increment('sort_order', 2 - $minOrder);
+                }
+                $attrs['sort_order'] = 1;
+            }
+
             $tour = Tour::updateOrCreate(
                 ['slug' => $data['slug']],
-                [
-                    'status' => 'active',
-                    'category' => $data['category'] ?? 'cultural',
-                    'cost'   => $data['cost'],
-                    'max_group_size' => $data['max_group_size'] ?? null,
-                    'single_supplement' => $data['single_supplement'] ?? null,
-                    'pricing_tiers' => $data['pricing_tiers'] ?? null,
-                ]
+                $attrs
             );
 
             if (!empty($data['cities'])) {

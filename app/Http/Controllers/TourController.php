@@ -12,6 +12,7 @@ class TourController extends Controller
         app()->setLocale($locale);
         $tours = Tour::with(['translations', 'mainImage', 'images'])
             ->where('status', 'active')
+            ->ordered()
             ->get();
 
         return Inertia::render('tours/index', [
