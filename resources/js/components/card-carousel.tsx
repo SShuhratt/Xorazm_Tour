@@ -5,14 +5,15 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 interface Props {
     images: { path: string }[];
     alt: string;
+    heightClass?: string;
 }
 
-export default function CardCarousel({ images, alt }: Props) {
+export default function CardCarousel({ images, alt, heightClass = 'h-48' }: Props) {
     const [currentIndex, setCurrentIndex] = useState(0);
 
     if (!images || images.length === 0) {
         return (
-            <div className="w-full h-48 bg-navy/5 flex items-center justify-center">
+            <div className={`w-full ${heightClass} bg-navy/5 flex items-center justify-center`}>
                 <span className="text-navy/20 text-xs font-serif italic">No image available</span>
             </div>
         );
@@ -29,17 +30,17 @@ export default function CardCarousel({ images, alt }: Props) {
     };
 
     return (
-        <div className="relative w-full h-48 group/carousel overflow-hidden">
+        <div className={`relative w-full ${heightClass} group/carousel overflow-hidden`}>
             <AnimatePresence mode="wait">
                 <motion.img
                     key={currentIndex}
                     src={images[currentIndex].path}
                     alt={`${alt} - view ${currentIndex + 1}`}
-                    initial={{ opacity: 0, scale: 1.1 }}
+                    initial={{ opacity: 0, scale: 1.05 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.95 }}
-                    transition={{ duration: 0.6 }}
-                    className="w-full h-48 object-cover"
+                    exit={{ opacity: 0, scale: 0.98 }}
+                    transition={{ duration: 0.4 }}
+                    className={`w-full ${heightClass} object-cover`}
                 />
             </AnimatePresence>
 
@@ -48,19 +49,21 @@ export default function CardCarousel({ images, alt }: Props) {
                 <>
                     <button
                         onClick={prev}
-                        className="absolute left-2 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm text-white p-1 rounded-full opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 hover:bg-white/40"
+                        aria-label="Previous image"
+                        className="absolute left-1.5 top-1/2 -translate-y-1/2 bg-white/25 backdrop-blur-sm text-white p-1 rounded-full opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 hover:bg-white/40"
                     >
-                        <ChevronLeft className="w-5 h-5" />
+                        <ChevronLeft className="w-4 h-4" />
                     </button>
                     <button
                         onClick={next}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 bg-white/20 backdrop-blur-sm text-white p-1 rounded-full opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 hover:bg-white/40"
+                        aria-label="Next image"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-white/25 backdrop-blur-sm text-white p-1 rounded-full opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 hover:bg-white/40"
                     >
-                        <ChevronRight className="w-5 h-5" />
+                        <ChevronRight className="w-4 h-4" />
                     </button>
 
                     {/* Dots */}
-                    <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5">
+                    <div className="absolute bottom-2 left-1/2 -translate-x-1/2 flex gap-1">
                         {images.map((_, i) => (
                             <div
                                 key={i}

@@ -98,6 +98,11 @@ class TourSeeder extends Seeder
                 'pricing_tiers' => $defaultPricingTiers['en'],
                 'cities' => ['khiva', 'bukhara', 'samarkand'],
                 'transports' => ['tourist-bus', 'afrosiyob-train'],
+                'images' => [
+                    'XT_content/tours/ark_bukhara.jpg',
+                    'XT_content/tours/registan.jpg',
+                    'XT_content/khiva/Photos/khiva1.jpg',
+                ],
                 'translations' => [
                     'en' => [
                         'title' => 'Classic Uzbekistan Tour',
@@ -141,6 +146,11 @@ class TourSeeder extends Seeder
                 ],
                 'cities' => ['khiva', 'bukhara', 'tashkent'],
                 'transports' => ['tourist-bus', 'afrosiyob-train'],
+                'images' => [
+                    'XT_content/khiva/Photos/khiva2.jpg',
+                    'XT_content/tours/chor_minor.jpg',
+                    'XT_content/tours/chorsu.jpg',
+                ],
                 'translations' => [
                     'en' => [
                         'title' => 'Khiva-Bukhara-Tashkent Adventure',
@@ -180,6 +190,11 @@ class TourSeeder extends Seeder
                 'pricing_tiers' => $defaultPricingTiers['en'],
                 'cities' => ['samarkand', 'tashkent', 'bukhara'],
                 'transports' => ['afrosiyob-train', 'tourist-bus'],
+                'images' => [
+                    'XT_content/tours/shah_zinda.jpg',
+                    'XT_content/toshkent/photos/photo_2025-12-31_23-17-37.jpg',
+                    'XT_content/bukhara/photos/bukhara1.jpg',
+                ],
                 'translations' => [
                     'en' => [
                         'title' => 'Samarkand-Tashkent-Bukhara Highlights',
@@ -219,6 +234,11 @@ class TourSeeder extends Seeder
                 'pricing_tiers' => $defaultPricingTiers['en'],
                 'cities' => ['khiva', 'tashkent'],
                 'transports' => ['tourist-bus'],
+                'images' => [
+                    'XT_content/toshkent/photos/photo_2025-12-31_23-17-37.jpg',
+                    'XT_content/khiva/Photos/khiva4.jpg',
+                    'XT_content/tours/chorsu.jpg',
+                ],
                 'translations' => [
                     'en' => [
                         'title' => 'Khiva to Tashkent Express',
@@ -258,6 +278,11 @@ class TourSeeder extends Seeder
                 'pricing_tiers' => $defaultPricingTiers['en'],
                 'cities' => ['bukhara', 'samarkand'],
                 'transports' => ['afrosiyob-train'],
+                'images' => [
+                    'XT_content/tours/chor_minor.jpg',
+                    'XT_content/tours/shah_zinda.jpg',
+                    'XT_content/tours/ark_bukhara.jpg',
+                ],
                 'translations' => [
                     'en' => [
                         'title' => 'Bukhara-Samarkand Cultural Tour',
@@ -297,6 +322,11 @@ class TourSeeder extends Seeder
                 'pricing_tiers' => $defaultPricingTiers['en'],
                 'cities' => ['samarkand', 'tashkent'],
                 'transports' => ['tourist-bus'],
+                'images' => [
+                    'XT_content/tours/registan.jpg',
+                    'XT_content/tours/chorsu.jpg',
+                    'XT_content/samarkand/photos/samarkand6.jpg',
+                ],
                 'translations' => [
                     'en' => [
                         'title' => 'Samarkand-Tashkent Leisure',

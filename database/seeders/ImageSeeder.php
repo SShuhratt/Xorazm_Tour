@@ -150,19 +150,14 @@ class ImageSeeder extends Seeder
             ],
             'tour' => [
                 'classic-uzbekistan' => [
-                    'XT_content/samarkand/photos/samarkand2.jpg',
-                    'XT_content/bukhara/photos/bukhara1.jpg',
+                    'XT_content/tours/ark_bukhara.jpg',
+                    'XT_content/tours/registan.jpg',
                     'XT_content/khiva/Photos/khiva1.jpg',
                 ],
                 'khiva-bukhara-tashkent' => [
                     'XT_content/khiva/Photos/khiva2.jpg',
-                    'XT_content/bukhara/photos/bukhara2.jpg',
-                    'XT_content/other/photo_2025-12-31_23-14-32.jpg',
-                ],
-                'silk-road-adventure' => [
-                    'XT_content/other/photo_2025-07-26_13-34-11.jpg',
-                    'XT_content/other/photo_2025-12-31_23-16-28.jpg',
-                    'XT_content/other/photo_2025-12-31_23-18-05.jpg',
+                    'XT_content/tours/chor_minor.jpg',
+                    'XT_content/tours/chorsu.jpg',
                 ],
             ],
             'hotel' => [
