@@ -70,10 +70,10 @@ function Show({ transport, locale }: Props) {
                                 {transport.images?.map((img) => (
                                     <motion.div
                                         key={img.id}
-                                        whileHover={{ scale: 1.05 }}
-                                        className="h-24 rounded-lg overflow-hidden"
+                                        whileHover={{ scale: 1.02 }}
+                                        className="h-28 rounded-lg overflow-hidden bg-navy/5 border border-gold/20"
                                     >
-                                        <img src={img.path} className="w-full h-full object-cover" alt="Interior" />
+                                        <img src={img.path} className="w-full h-full object-contain" alt="Interior" />
                                     </motion.div>
                                 ))}
                             </div>

@@ -60,9 +60,9 @@ function CitiesIndex({ cities, locale }: Props) {
                                 >
                                     <div className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md border border-gold/25 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 h-full">
                                         {/* Carousel Section */}
-                                        <div className="relative h-28 sm:h-36 overflow-hidden bg-navy/5 flex-shrink-0">
+                                        <div className="relative h-32 sm:h-40 overflow-hidden bg-navy/[0.04] flex-shrink-0">
                                             <Link href={`/${locale}/cities/${city.slug}`} className="block w-full h-full">
-                                                <CardCarousel images={carouselImages} alt={translation.name} heightClass="h-28 sm:h-36" />
+                                                <CardCarousel images={carouselImages} alt={translation.name} heightClass="h-32 sm:h-40" />
                                             </Link>
                                             <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 max-w-[calc(100%-1rem)] truncate px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase rounded bg-gold text-white">
                                                 {locale === 'ru' ? 'Наследие' : locale === 'uz' ? 'Tarixiy obida' : 'Landmark'}

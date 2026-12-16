@@ -30,17 +30,17 @@ export default function CardCarousel({ images, alt, heightClass = 'h-48' }: Prop
     };
 
     return (
-        <div className={`relative w-full ${heightClass} group/carousel overflow-hidden`}>
+        <div className={`relative w-full ${heightClass} group/carousel overflow-hidden bg-navy/[0.04]`}>
             <AnimatePresence mode="wait">
                 <motion.img
                     key={currentIndex}
                     src={images[currentIndex].path}
                     alt={`${alt} - view ${currentIndex + 1}`}
-                    initial={{ opacity: 0, scale: 1.05 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.4 }}
-                    className={`w-full ${heightClass} object-cover`}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.35 }}
+                    className={`w-full ${heightClass} object-contain`}
                 />
             </AnimatePresence>
 
@@ -50,14 +50,14 @@ export default function CardCarousel({ images, alt, heightClass = 'h-48' }: Prop
                     <button
                         onClick={prev}
                         aria-label="Previous image"
-                        className="absolute left-1.5 top-1/2 -translate-y-1/2 bg-white/25 backdrop-blur-sm text-white p-1 rounded-full opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 hover:bg-white/40"
+                        className="absolute left-1.5 top-1/2 -translate-y-1/2 bg-navy/60 backdrop-blur-sm text-white p-1 rounded-full opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 hover:bg-navy/80"
                     >
                         <ChevronLeft className="w-4 h-4" />
                     </button>
                     <button
                         onClick={next}
                         aria-label="Next image"
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-white/25 backdrop-blur-sm text-white p-1 rounded-full opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 hover:bg-white/40"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 bg-navy/60 backdrop-blur-sm text-white p-1 rounded-full opacity-0 group-hover/carousel:opacity-100 transition-opacity duration-300 hover:bg-navy/80"
                     >
                         <ChevronRight className="w-4 h-4" />
                     </button>

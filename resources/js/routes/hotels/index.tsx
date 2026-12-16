@@ -146,9 +146,9 @@ function HotelsIndex({ hotels, locale }: Props) {
                                             className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md border border-gold/25 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 min-w-0"
                                         >
                                             {/* Image Carousel Block */}
-                                            <div className="relative h-28 sm:h-36 overflow-hidden bg-navy/5 flex-shrink-0">
+                                            <div className="relative h-32 sm:h-40 overflow-hidden bg-navy/[0.04] flex-shrink-0">
                                                 <Link href={`/${locale}/hotels/${hotel.slug}`} className="block w-full h-full">
-                                                    <CardCarousel images={carouselImages} alt={translation.title} heightClass="h-28 sm:h-36" />
+                                                    <CardCarousel images={carouselImages} alt={translation.title} heightClass="h-32 sm:h-40" />
                                                 </Link>
                                                 <div className="hotel-stars !top-2 !right-2 !text-[10px] sm:!text-xs !px-2 !py-0.5">
                                                     {[...Array(stars)].map((_, i) => (

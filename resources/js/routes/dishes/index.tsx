@@ -194,11 +194,11 @@ export default function DishesIndex({ dbDishes }: DishesIndexProps) {
                                         className="group relative flex flex-col bg-white rounded-xl overflow-hidden shadow-sm border border-gold/25 hover:shadow-md hover:border-gold/40 transition-all duration-300 hover:-translate-y-1 min-w-0"
                                     >
                                         {/* Image Container */}
-                                        <Link href={`/${locale}/dishes/${dish.slug}`} className="relative h-28 sm:h-36 overflow-hidden bg-navy-light block shrink-0">
+                                        <Link href={`/${locale}/dishes/${dish.slug}`} className="relative h-32 sm:h-40 overflow-hidden bg-navy/[0.04] block shrink-0">
                                             <img
                                                 src={dish.image}
                                                 alt={dish.name}
-                                                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                                                className="w-full h-full object-contain"
                                             />
                                             {/* Decorative soft overlay */}
                                             <div className="absolute inset-0 bg-gradient-to-t from-navy/35 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />

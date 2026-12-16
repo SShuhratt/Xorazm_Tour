@@ -209,13 +209,13 @@ function Show({ city }: Props) {
                                                                     className="pl-0 sm:pl-11 pr-0 sm:pr-2 pb-1 overflow-hidden"
                                                                 >
                                                                     {dest.image && (
-                                                                        <div className="lg:hidden mt-2 mb-2.5 h-40 sm:h-48 rounded-lg overflow-hidden border border-gold/30 shadow-sm">
+                                                                        <div className="lg:hidden mt-2 mb-2.5 h-52 sm:h-64 rounded-lg overflow-hidden border border-gold/30 bg-navy flex items-center justify-center shadow-sm">
                                                                             <img
                                                                                 src={dest.image}
                                                                                 alt={dest.title}
                                                                                 loading="lazy"
                                                                                 decoding="async"
-                                                                                className="w-full h-full object-cover"
+                                                                                className="w-full h-full object-contain"
                                                                             />
                                                                         </div>
                                                                     )}
@@ -246,7 +246,7 @@ function Show({ city }: Props) {
                                                 transition={{ duration: 0.3 }}
                                                 src={activeDest.image}
                                                 alt={activeDest.title}
-                                                className="w-full h-full object-cover"
+                                                className="w-full h-full object-contain"
                                             />
                                         ) : (
                                             <div className="w-full h-full flex items-center justify-center bg-navy/10 text-gold text-sm font-semibold">
@@ -283,12 +283,12 @@ function Show({ city }: Props) {
                                         href={`/${locale}/tours/${tour.slug}`}
                                         className="group flex flex-col justify-between bg-white rounded-xl border border-gold/20 shadow-sm hover:border-gold/40 hover:shadow-md transition-all duration-300 overflow-hidden min-w-0"
                                     >
-                                        <div className="h-28 sm:h-36 overflow-hidden relative shrink-0">
+                                        <div className="h-32 sm:h-44 overflow-hidden relative shrink-0 bg-navy/[0.04]">
                                             {tour.main_image?.path ? (
                                                 <img 
                                                     src={tour.main_image.path} 
                                                     alt={tourT?.title} 
-                                                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" 
+                                                    className="w-full h-full object-contain" 
                                                 />
                                             ) : (
                                                 <div className="w-full h-full bg-navy/10 flex items-center justify-center text-gold font-serif text-xs">

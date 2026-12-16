@@ -137,15 +137,13 @@ function Show({ festival, locale }: Props) {
                             {festival.images.map((img) => (
                                 <motion.div
                                     key={img.id}
-                                    whileHover={{ scale: 1.03 }}
-                                    transition={{ duration: 0.3 }}
-                                    className="h-32 sm:h-56 rounded-xl overflow-hidden border border-gold/15 shadow-sm relative group"
+                                    className="h-36 sm:h-56 rounded-xl overflow-hidden border border-gold/15 shadow-sm relative group bg-navy"
                                 >
                                     <img
                                         src={img.path}
                                         loading="lazy"
                                         alt={translation?.title || festival.slug}
-                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-550"
+                                        className="w-full h-full object-contain"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-navy/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
                                         <span className="text-white text-xs tracking-wider font-semibold font-sans">

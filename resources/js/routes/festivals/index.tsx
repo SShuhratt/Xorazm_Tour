@@ -88,9 +88,9 @@ function Index({ festivals, locale }: Props) {
                                     {/* Top decorative gold border */}
                                     <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold via-yellow-500 to-gold z-20" />
 
-                                    <div className="relative h-28 sm:h-36 overflow-hidden bg-navy/5 flex-shrink-0">
+                                    <div className="relative h-32 sm:h-40 overflow-hidden bg-navy/[0.04] flex-shrink-0">
                                         <Link href={`/${locale}/festivals/${festival.slug}`} className="block w-full h-full">
-                                            <CardCarousel images={carouselImages} alt={translation.title} heightClass="h-28 sm:h-36" />
+                                            <CardCarousel images={carouselImages} alt={translation.title} heightClass="h-32 sm:h-40" />
                                         </Link>
                                         <span className="absolute top-2.5 left-2 sm:left-2.5 z-10 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase rounded bg-navy/90 text-gold border border-gold/30 backdrop-blur-sm">
                                             {getCategory()}

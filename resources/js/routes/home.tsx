@@ -76,11 +76,11 @@ function Home({ featuredTours, cities, festivals, hotels, locale }: Props) {
                                     >
                                         <Link href={`/${locale}/cities/${city.slug}`} className="block h-full">
                                             <div className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md border border-gold/25 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 h-full">
-                                                <div className="relative h-28 sm:h-36 overflow-hidden bg-navy/5 flex-shrink-0">
+                                                <div className="relative h-32 sm:h-40 overflow-hidden bg-navy/[0.04] flex-shrink-0">
                                                     <img
                                                         src={city.main_image?.path}
                                                         alt={cityT.name}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                        className="w-full h-full object-contain"
                                                     />
                                                     <span className="absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase rounded bg-gold text-white">
                                                         {locale === 'ru' ? 'Достопримечательность' : locale === 'uz' ? 'Tarixiy obida' : 'Landmark'}
@@ -140,11 +140,11 @@ function Home({ featuredTours, cities, festivals, hotels, locale }: Props) {
                                     >
                                         <Link href={`/${locale}/tours/${tour.slug}`} className="block h-full">
                                             <div className="group bg-white rounded-xl overflow-hidden shadow-sm hover:shadow-md border border-gold/25 flex flex-col justify-between transition-all duration-300 hover:-translate-y-1 h-full">
-                                                <div className="relative h-28 sm:h-36 overflow-hidden bg-navy/5 flex-shrink-0">
+                                                <div className="relative h-36 sm:h-52 overflow-hidden bg-navy/[0.04] flex-shrink-0">
                                                     <img
                                                         src={tour.main_image?.path}
                                                         alt={tourT.title}
-                                                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                                                        className="w-full h-full object-contain"
                                                     />
                                                     <span className={`absolute top-2 left-2 sm:top-2.5 sm:left-2.5 z-10 px-2 py-0.5 sm:px-2.5 sm:py-1 text-[9px] sm:text-[10px] font-bold tracking-wider uppercase rounded ${getCategoryBadgeColorClass(getTourCategory(tour))}`}>
                                                         {getTourCategory(tour) === 'adventure'
@@ -214,11 +214,11 @@ function Home({ featuredTours, cities, festivals, hotels, locale }: Props) {
                                         >
                                             <Link href={`/${locale}/festivals/${fest.slug}`}>
                                                 <div className="group p-4 bg-white rounded-lg border border-gold/20 hover:border-gold hover:shadow-lg transition-all duration-300 flex gap-4 h-full">
-                                                    <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden bg-navy/10">
+                                                    <div className="w-20 h-20 flex-shrink-0 rounded-lg overflow-hidden bg-navy/5">
                                                         <img
                                                             src={fest.main_image?.path}
                                                             alt={festT.title}
-                                                            className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                                                            className="w-full h-full object-contain"
                                                         />
                                                     </div>
                                                     <div className="flex-1 flex flex-col justify-center">

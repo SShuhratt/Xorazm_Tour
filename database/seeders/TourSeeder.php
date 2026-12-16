@@ -543,17 +543,16 @@ class TourSeeder extends Seeder
                 'cities' => ['khiva'],
                 'transports' => ['domestic-flight', 'minibus'],
                 'images' => [
-                    'XT_content/khiva/Photos/khiva1.jpg',
-                    'XT_content/khiva/Photos/khiva3.jpg',
-                    'XT_content/khiva/Photos/khiva5.jpg',
-                    'XT_content/festivals/Qovun-sayli/photo_2025-12-31_23-16-28.jpg',
+                    'XT_content/tours/docx_khiva_ichan_kala.jpg',
+                    'XT_content/tours/docx_khiva_feast.jpg',
+                    'XT_content/tours/docx_khiva_plov.jpg',
                 ],
                 'translations' => [
                     'en' => [
                         'title' => 'Journey to the Khanate of Khiva',
                         'route' => 'Moscow – Urgench – Khiva – Urgench – Moscow.',
                         'custom_transport' => 'Plane, air-conditioned minibus.',
-                        'duration' => '4 days / 3 nights.',
+                        'duration' => 'March 5–8, 2027 (4 days / 3 nights)',
                         'description' => 'Sightseeing & gastronomic tour in the fairy-tale city of Khiva (Uzbekistan), for full immersion into the magic atmosphere of the Great Silk Road',
                         'pricing_tiers' => [
                             ['group_size' => '10 people', 'price_per_person' => 365],
@@ -577,7 +576,7 @@ class TourSeeder extends Seeder
                         'title' => 'Путешествие в Хивинское ханство',
                         'route' => 'Москва – Ургенч – Хива – Ургенч – Москва.',
                         'custom_transport' => 'самолет, микроавтобус с кондиционером.',
-                        'duration' => '4 дней / 3 ночей.',
+                        'duration' => '5–8 марта 2027 г. (4 дней / 3 ночей.)',
                         'description' => 'Экскурсионно – гастрономический тур в сказочном городе Хива (Узбекистан), для полного погружение в атмосферу магии Великой Шелковой Пути',
                         'pricing_tiers' => [
                             ['group_size' => '10 чел', 'price_per_person' => 365],
@@ -601,7 +600,7 @@ class TourSeeder extends Seeder
                         'title' => 'Xiva xonligiga sayohat',
                         'route' => 'Moskva – Urganch – Xiva – Urganch – Moskva.',
                         'custom_transport' => 'samolyot, konditsionerli mikroavtobus.',
-                        'duration' => '4 kun / 3 kecha.',
+                        'duration' => '2027-yil 5–8-mart (4 kun / 3 kecha)',
                         'description' => 'Buyuk Ipak yo‘lining sehrli muhitiga to‘liq sho‘ng‘ish uchun ertaknamo Xiva shahrida (O‘zbekiston) ekskursiya va gastronomik tur',
                         'pricing_tiers' => [
                             ['group_size' => '10 kishi', 'price_per_person' => 365],
@@ -645,7 +644,7 @@ class TourSeeder extends Seeder
                     [
                         'day' => 2,
                         'time' => null,
-                        'image' => 'XT_content/khiva/Photos/khiva1.jpg',
+                        'image' => 'XT_content/tours/docx_khiva_dance.jpg',
                         'translations' => [
                             'en' => [
                                 'title' => 'Urgench - Khiva, 06.03.2027.',
@@ -703,7 +702,7 @@ class TourSeeder extends Seeder
                     [
                         'day' => 3,
                         'time' => null,
-                        'image' => 'XT_content/festivals/Qovun-sayli/photo_2025-12-31_23-16-28.jpg',
+                        'image' => 'XT_content/tours/docx_khiva_melons.jpg',
                         'translations' => [
                             'en' => [
                                 'title' => 'Khiva, 07.03.2027.',
@@ -752,7 +751,7 @@ class TourSeeder extends Seeder
                     [
                         'day' => 4,
                         'time' => null,
-                        'image' => 'XT_content/khiva/Photos/khiva2.jpg',
+                        'image' => 'XT_content/tours/docx_khiva_islam_khoja.jpg',
                         'translations' => [
                             'en' => [
                                 'title' => 'Khiva – Urgench – Moscow, 08.03.2027.',
@@ -814,19 +813,17 @@ class TourSeeder extends Seeder
                 'transports' => ['domestic-flight', 'afrosiyob-train', 'minibus'],
                 'images' => [
                     'XT_content/tours/navruz_khiva.jpg',
-                    'XT_content/bukhara/photos/bukhara1.jpg',
-                    'XT_content/khiva/Photos/khiva_main.jpg',
-                    'XT_content/samarkand/photos/samarkand6.jpg',
-                    'XT_content/national-dishes/xorazm_shivit_osh.jpg',
-                    'XT_content/national-dishes/samarkand_palov.jpg',
+                    'XT_content/tours/docx_khiva_ichan_kala.jpg',
+                    'XT_content/tours/docx_samarkand_registan.jpg',
                 ],
                 'translations' => [
                     'en' => [
-                        'title' => 'Eastern New Year Fairytale (Tour to Uzbekistan for Navruz Holidays)',
+                        'title' => 'Tour to Uzbekistan for Navruz Holidays',
                         'route' => 'Moscow – Urgench – Khiva – Bukhara – Samarkand – Moscow.',
                         'custom_transport' => 'plane, high-speed train, air-conditioned minibus.',
-                        'duration' => '7 days / 6 nights.',
-                        'description' => "\"Navruz\" means \"new day\", celebrated on March 19–22 and considered the beginning of the new year. For Uzbeks, it is something far greater than an ordinary holiday. The merrier and more joyful \"Navruz\" passes, the more generous nature will be to people. Therefore, ritual Navruz songs pour forth on this day, people dance and celebrate, rejoice at the arrival of spring, exchange gifts, and help orphans and those in need.\n"
+                        'duration' => 'March 19–25, 2027 (7 days / 6 nights)',
+                        'description' => "Eastern New Year Fairytale\n\n"
+                            . "\"Navruz\" means \"new day\", celebrated on March 19–22 and considered the beginning of the new year. For Uzbeks, it is something far greater than an ordinary holiday. The merrier and more joyful \"Navruz\" passes, the more generous nature will be to people. Therefore, ritual Navruz songs pour forth on this day, people dance and celebrate, rejoice at the arrival of spring, exchange gifts, and help orphans and those in need.\n"
                             . "During the tour you will get acquainted with historical cities, ancient traditions, and the culinary diversity of the Great Silk Road.",
                         'pricing_tiers' => [
                             ['group_size' => '6 people', 'price_per_person' => 750],
@@ -855,11 +852,12 @@ class TourSeeder extends Seeder
                         ],
                     ],
                     'ru' => [
-                        'title' => 'Восточная Новогодняя сказка (Тур в Узбекистан на праздники «Навруз»)',
+                        'title' => 'Тур в Узбекистан на праздники «Навруз»',
                         'route' => 'Москва – Ургенч – Хива – Бухара – Самарканд – Москва.',
                         'custom_transport' => 'самолет, скоростной поезд, микроавтобус с кондиционером.',
-                        'duration' => '7 дней / 6 ночей.',
-                        'description' => "«Навруз» обозначает «новый день», отмечается 19 - 22 марта и считается началом нового года. Для узбеков - это что-то больше, нежели просто праздник. Чем веселее и радостнее «Навруз» пройдет, тем щедрее будет к людям природа. Поэтому льются в этот день обрядовые песни Навруза, танцуют и веселятся люди, радуются приходу весны, дарят друг другу подарки, помогают сиротам и неимущим.\n"
+                        'duration' => '19–25 марта 2027 г. (7 дней / 6 ночей.)',
+                        'description' => "Восточная Новогодняя сказка\n\n"
+                            . "«Навруз» обозначает «новый день», отмечается 19 - 22 марта и считается началом нового года. Для узбеков - это что-то больше, нежели просто праздник. Чем веселее и радостнее «Навруз» пройдет, тем щедрее будет к людям природа. Поэтому льются в этот день обрядовые песни Навруза, танцуют и веселятся люди, радуются приходу весны, дарят друг другу подарки, помогают сиротам и неимущим.\n"
                             . "В период тура будете ознакомиться историческими городами, древними традициями и разнообразием кулинарии Великого Шелкового Пути.",
                         'pricing_tiers' => [
                             ['group_size' => '6 чел', 'price_per_person' => 750],
@@ -888,11 +886,12 @@ class TourSeeder extends Seeder
                         ],
                     ],
                     'uz' => [
-                        'title' => 'Sharqona Yangi yil ertagi («Navro‘z» bayrami kunlari O‘zbekistonga tur)',
+                        'title' => '«Navro‘z» bayrami kunlari O‘zbekistonga tur',
                         'route' => 'Moskva – Urganch – Xiva – Buxoro – Samarqand – Moskva.',
                         'custom_transport' => 'samolyot, tezyurar poyezd, konditsionerli mikroavtobus.',
-                        'duration' => '7 kun / 6 kecha.',
-                        'description' => "«Navro‘z» «yangi kun» ma’nosini anglatadi, 19–22-mart kunlari nishonlanadi va yangi yilning boshlanishi hisoblanadi. O‘zbeklar uchun bu oddiy bayramdan ko‘ra ko‘proq ma’noga ega. «Navro‘z» qanchalik shodiyona va quvnoq o‘tsa, tabiat ham insonlarga shunchalik saxiy bo‘ladi. Shu bois bu kunda Navro‘z marosim qo‘shiqlari yangraydi, odamlar raqsga tushib xursandchilik qiladi, bahor kelishini nishonlaydi, bir-biriga sovg‘alar ulashadi hamda yetim va muhtojlarga yordam beradi.\n"
+                        'duration' => '2027-yil 19–25-mart (7 kun / 6 kecha)',
+                        'description' => "Sharqona Yangi yil ertagi\n\n"
+                            . "«Navro‘z» «yangi kun» ma’nosini anglatadi, 19–22-mart kunlari nishonlanadi va yangi yilning boshlanishi hisoblanadi. O‘zbeklar uchun bu oddiy bayramdan ko‘ra ko‘proq ma’noga ega. «Navro‘z» qanchalik shodiyona va quvnoq o‘tsa, tabiat ham insonlarga shunchalik saxiy bo‘ladi. Shu bois bu kunda Navro‘z marosim qo‘shiqlari yangraydi, odamlar raqsga tushib xursandchilik qiladi, bahor kelishini nishonlaydi, bir-biriga sovg‘alar ulashadi hamda yetim va muhtojlarga yordam beradi.\n"
                             . "Tur davomida Buyuk Ipak yo‘lining tarixiy shaharlari, qadimiy an’analari va oshxonasining xilma-xilligi bilan tanishasiz.",
                         'pricing_tiers' => [
                             ['group_size' => '6 kishi', 'price_per_person' => 750],
@@ -944,7 +943,7 @@ class TourSeeder extends Seeder
                     [
                         'day' => 2,
                         'time' => null,
-                        'image' => 'XT_content/khiva/Photos/khiva_main.jpg',
+                        'image' => 'XT_content/tours/docx_khiva_feast.jpg',
                         'translations' => [
                             'en' => [
                                 'title' => 'Urgench - Khiva, 20.03.2027.',
@@ -1063,7 +1062,7 @@ class TourSeeder extends Seeder
                     [
                         'day' => 4,
                         'time' => null,
-                        'image' => 'XT_content/bukhara/photos/bukhara1.jpg',
+                        'image' => 'XT_content/tours/docx_bukhara_poi_kalyan.jpg',
                         'translations' => [
                             'en' => [
                                 'title' => 'Khiva - Bukhara, 22.03.2027,',
@@ -1185,7 +1184,7 @@ class TourSeeder extends Seeder
                     [
                         'day' => 6,
                         'time' => null,
-                        'image' => 'XT_content/national-dishes/samarkand_palov.jpg',
+                        'image' => 'XT_content/tours/docx_khiva_plov.jpg',
                         'translations' => [
                             'en' => [
                                 'title' => 'Samarkand, 24.03.2027,',
@@ -1240,7 +1239,7 @@ class TourSeeder extends Seeder
                     [
                         'day' => 7,
                         'time' => null,
-                        'image' => 'XT_content/samarkand/photos/samarkand6.jpg',
+                        'image' => 'XT_content/tours/docx_samarkand_shah_zinda.jpg',
                         'translations' => [
                             'en' => [
                                 'title' => 'Samarkand - Moscow, 25.03.2027,',

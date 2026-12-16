@@ -11,6 +11,7 @@ import {
     Sparkles,
     PlusCircle,
     ChevronDown,
+    Users,
 } from 'lucide-react';
 
 interface Props {
@@ -67,6 +68,12 @@ function Show({ tour }: Props) {
         return activeEvent.main_image || activeEvent.images?.[0] || tour.main_image;
     }, [activeEvent, tour.main_image]);
 
+    const pricingTiers = React.useMemo(() => {
+        if (Array.isArray(tourT?.pricing_tiers) && tourT.pricing_tiers.length > 0) {
+            return tourT.pricing_tiers;
+        }
+        return Array.isArray(tour.pricing_tiers) ? tour.pricing_tiers : [];
+    }, [tourT, tour.pricing_tiers]);
     const hasIncluded = Array.isArray(tourT?.included) && tourT.included.length > 0;
     const hasNotIncluded = Array.isArray(tourT?.not_included) && tourT.not_included.length > 0;
     const hasOptionalAddons = Array.isArray(tourT?.optional_addons) && tourT.optional_addons.length > 0;
@@ -183,6 +190,50 @@ function Show({ tour }: Props) {
                         <p className="italic text-[0.78rem] sm:text-base lg:text-lg border-l-3 sm:border-l-4 border-gold pl-3.5 pr-3 py-2.5 sm:pl-6 sm:py-4 bg-gold/5 shadow-sm rounded-r-lg text-navy leading-relaxed font-serif whitespace-pre-line">
                             {tourT.description}
                         </p>
+                    </div>
+                )}
+
+                {/* GROUP SIZE OPTIONS SECTION (prices intentionally omitted) */}
+                {(pricingTiers.length > 0 || tour.max_group_size) && (
+                    <div className="mb-8 sm:mb-12 bg-white rounded-xl sm:rounded-2xl border border-gold/30 shadow-md p-4 sm:p-6">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3.5 border-b border-gold/15">
+                            <div>
+                                <span className="text-[0.6rem] sm:text-xs font-bold uppercase tracking-widest text-gold block mb-0.5">
+                                    {locale === 'ru' ? 'Групповой формат' : locale === 'uz' ? 'Guruh formati' : 'Group Format'}
+                                </span>
+                                <h3 className="font-serif text-lg sm:text-2xl text-navy font-bold">
+                                    {locale === 'ru'
+                                        ? 'Количество человек в группе'
+                                        : locale === 'uz'
+                                        ? 'Guruhdagi ishtirokchilar soni'
+                                        : 'Group Size Options'}
+                                </h3>
+                            </div>
+                        </div>
+                        <div className="flex flex-wrap gap-2.5 sm:gap-3.5">
+                            {pricingTiers.length > 0 ? (
+                                pricingTiers.map((tier, tIdx) => (
+                                    <div
+                                        key={tIdx}
+                                        className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-navy/[0.04] border border-gold/25 text-navy font-semibold text-xs sm:text-sm tabular-nums"
+                                    >
+                                        <Users className="w-4 h-4 text-gold shrink-0" />
+                                        <span>{tier.group_size}</span>
+                                    </div>
+                                ))
+                            ) : (
+                                <div className="inline-flex items-center gap-2 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-xl bg-navy/[0.04] border border-gold/25 text-navy font-semibold text-xs sm:text-sm tabular-nums">
+                                    <Users className="w-4 h-4 text-gold shrink-0" />
+                                    <span>
+                                        {locale === 'ru'
+                                            ? `${tour.max_group_size} чел`
+                                            : locale === 'uz'
+                                            ? `${tour.max_group_size} kishi`
+                                            : `${tour.max_group_size} people`}
+                                    </span>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 )}
 
@@ -307,13 +358,13 @@ function Show({ tour }: Props) {
                                                     >
                                                         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                                                             {eventImg ? (
-                                                                <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden flex-shrink-0 border shadow-sm ${
+                                                                <div className={`w-10 h-10 sm:w-12 sm:h-12 rounded-lg overflow-hidden flex-shrink-0 border shadow-sm bg-navy/10 ${
                                                                     isExpanded ? 'border-gold ring-1 ring-gold/50' : 'border-gold/30'
                                                                 }`}>
                                                                     <img
                                                                         src={eventImg.path}
                                                                         alt={et.title}
-                                                                        className="w-full h-full object-cover"
+                                                                        className="w-full h-full object-contain"
                                                                     />
                                                                 </div>
                                                             ) : (
@@ -363,7 +414,7 @@ function Show({ tour }: Props) {
                                                                 <div className="px-3 sm:px-4 sm:pl-16 pb-3.5 sm:pb-4">
                                                                     {eventImg && (
                                                                         <div
-                                                                            className="lg:hidden mt-1 mb-3 h-40 sm:h-48 rounded-lg overflow-hidden border border-gold/30 shadow-sm cursor-pointer"
+                                                                            className="lg:hidden mt-1 mb-3 h-52 sm:h-64 rounded-lg overflow-hidden border border-gold/30 bg-navy flex items-center justify-center shadow-sm cursor-pointer"
                                                                             onClick={(e) => {
                                                                                 e.stopPropagation();
                                                                                 setPhotoEventId(event.id);
@@ -375,7 +426,7 @@ function Show({ tour }: Props) {
                                                                                 alt={et.title}
                                                                                 loading="lazy"
                                                                                 decoding="async"
-                                                                                className="w-full h-full object-cover"
+                                                                                className="w-full h-full object-contain"
                                                                             />
                                                                         </div>
                                                                     )}
@@ -409,7 +460,7 @@ function Show({ tour }: Props) {
                                             transition={{ duration: 0.3 }}
                                             src={activeImage.path}
                                             alt={activeEvent ? (activeEvent.translations.find(st => st.locale === locale) || activeEvent.translations[0]).title : ''}
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                            className="w-full h-full object-contain"
                                         />
                                         <div className="absolute inset-0 bg-navy/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                                             <span className="bg-navy/80 text-gold px-3 py-1.5 rounded-full text-xs font-bold border border-gold/30 flex items-center gap-1 shadow-lg">
@@ -465,7 +516,7 @@ function Show({ tour }: Props) {
                                     alt={tourT.custom_transport}
                                     loading="lazy"
                                     decoding="async"
-                                    className="w-full h-full object-cover"
+                                    className="w-full h-full object-contain"
                                 />
                             </div>
                             <div className="min-w-0">
@@ -508,7 +559,7 @@ function Show({ tour }: Props) {
                                             alt={transT?.name || transport.slug}
                                             loading="lazy"
                                             decoding="async"
-                                            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                            className="w-full h-full object-contain"
                                         />
                                     </div>
                                     <div className="min-w-0">
