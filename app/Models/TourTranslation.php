@@ -21,12 +21,14 @@ class TourTranslation extends Model
         'description',
         'included',
         'not_included',
+        'optional_addons',
         'pricing_tiers',
     ];
 
     protected $casts = [
         'included' => 'array',
         'not_included' => 'array',
+        'optional_addons' => 'array',
         'pricing_tiers' => 'array',
     ];
 

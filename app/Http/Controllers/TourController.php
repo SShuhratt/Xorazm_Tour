@@ -44,7 +44,7 @@ class TourController extends Controller
             'transports.translations' => $filterLocale,
             'transports.mainImage',
             'schedules' => function ($query) {
-                $query->orderBy('day')->orderBy('time');
+                $query->orderBy('day')->orderBy('time')->orderBy('id');
             },
             'schedules.translations' => $filterLocale,
             'schedules.mainImage',

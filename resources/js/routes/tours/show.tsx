@@ -8,8 +8,9 @@ import { useTranslations } from '@/hooks/use-translations';
 import {
     Check,
     X,
-    Users,
     Sparkles,
+    PlusCircle,
+    ChevronDown,
 } from 'lucide-react';
 
 interface Props {
@@ -21,15 +22,22 @@ function Show({ tour }: Props) {
     const tourT = tour.translations.find(trans => trans.locale === locale)
         || tour.translations.find(trans => trans.locale === 'en')
         || tour.translations[0];
-    const [selectedEventId, setSelectedEventId] = React.useState<number | null>(null);
+    const [expandedEventIds, setExpandedEventIds] = React.useState<number[]>([]);
+    const [photoEventId, setPhotoEventId] = React.useState<number | null>(null);
     const [isModalOpen, setIsModalOpen] = React.useState(false);
     const [isBookingModalOpen, setIsBookingModalOpen] = React.useState(false);
 
     React.useEffect(() => {
-        if (tour.schedules && tour.schedules.length > 0) {
-            setSelectedEventId(tour.schedules[0].id);
-        }
-    }, [tour.schedules]);
+        setExpandedEventIds([]);
+        setPhotoEventId(tour.schedules?.[0]?.id ?? null);
+    }, [tour.id, tour.schedules]);
+
+    const toggleScheduleDropdown = (eventId: number) => {
+        setPhotoEventId(eventId);
+        setExpandedEventIds((prev) =>
+            prev.includes(eventId) ? prev.filter((id) => id !== eventId) : [...prev, eventId]
+        );
+    };
 
     const getTimeIcon = (time: string | null) => {
         if (!time) return "📍";
@@ -47,24 +55,21 @@ function Show({ tour }: Props) {
 
     const activeEvent = React.useMemo(() => {
         if (!tour.schedules || tour.schedules.length === 0) return null;
-        if (selectedEventId) {
-            const found = tour.schedules.find(e => e.id === selectedEventId);
+        if (photoEventId) {
+            const found = tour.schedules.find(e => e.id === photoEventId);
             if (found) return found;
         }
         return tour.schedules[0];
-    }, [selectedEventId, tour.schedules]);
+    }, [photoEventId, tour.schedules]);
 
     const activeImage = React.useMemo(() => {
         if (!activeEvent) return tour.main_image;
         return activeEvent.main_image || activeEvent.images?.[0] || tour.main_image;
     }, [activeEvent, tour.main_image]);
 
-    const pricingTiers = (Array.isArray(tourT?.pricing_tiers) && tourT.pricing_tiers.length > 0)
-        ? tourT.pricing_tiers
-        : (Array.isArray(tour.pricing_tiers) ? tour.pricing_tiers : []);
-    const hasPricingTiers = pricingTiers.length > 0;
     const hasIncluded = Array.isArray(tourT?.included) && tourT.included.length > 0;
     const hasNotIncluded = Array.isArray(tourT?.not_included) && tourT.not_included.length > 0;
+    const hasOptionalAddons = Array.isArray(tourT?.optional_addons) && tourT.optional_addons.length > 0;
 
     return (
         <div className="bg-cream min-h-screen">
@@ -100,34 +105,37 @@ function Show({ tour }: Props) {
                         <span className="text-[0.58rem] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-0.5 sm:mb-1">
                             {locale === 'ru' ? 'Маршрут' : locale === 'uz' ? 'Yo\'nalish' : 'Route Path'}
                         </span>
-                        <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 mt-0.5 sm:mt-1">
-                            {tour.cities && tour.cities.length > 0 ? (
-                                tour.cities.map((city, cIndex) => {
-                                    const cityT = city.translations.find(ct => ct.locale === locale)
-                                        || city.translations.find(ct => ct.locale === 'en')
-                                        || city.translations[0];
-                                    return (
-                                        <React.Fragment key={city.id}>
-                                            <Link href={`/${locale}/cities/${city.slug}`} className="text-navy font-serif font-bold text-xs sm:text-sm hover:text-gold transition-colors">
-                                                {cityT?.name || city.slug}
-                                            </Link>
-                                            {cIndex < (tour.cities?.length || 0) - 1 && <span className="text-gold-muted font-bold text-[10px]">→</span>}
-                                        </React.Fragment>
-                                    );
-                                })
-                            ) : (
-                                <span className="text-navy font-serif font-bold text-xs sm:text-sm">{tourT?.route || 'Silk Road'}</span>
+                        <div className="mt-0.5 sm:mt-1 space-y-1.5">
+                            <span className="text-navy font-serif font-bold text-xs sm:text-sm block leading-snug">
+                                {tourT?.route || 'Silk Road'}
+                            </span>
+                            {tour.cities && tour.cities.length > 0 && (
+                                <div className="flex flex-wrap items-center gap-1 sm:gap-1.5">
+                                    {tour.cities.map((city, cIndex) => {
+                                        const cityT = city.translations.find(ct => ct.locale === locale)
+                                            || city.translations.find(ct => ct.locale === 'en')
+                                            || city.translations[0];
+                                        return (
+                                            <React.Fragment key={city.id}>
+                                                <Link href={`/${locale}/cities/${city.slug}`} className="text-turquoise font-sans font-semibold text-[0.65rem] sm:text-xs hover:text-gold transition-colors underline decoration-gold/30 underline-offset-2">
+                                                    {cityT?.name || city.slug}
+                                                </Link>
+                                                {cIndex < (tour.cities?.length || 0) - 1 && <span className="text-gold-muted font-bold text-[10px]">→</span>}
+                                            </React.Fragment>
+                                        );
+                                    })}
+                                </div>
                             )}
                         </div>
                     </div>
 
                     <div className="summary-dashboard-item">
                         <span className="text-[0.58rem] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-0.5 sm:mb-1">
-                            {locale === 'ru' ? 'Длительность' : locale === 'uz' ? 'Davomiyligi' : 'Duration'}
+                            {locale === 'ru' ? 'Продолжительность' : locale === 'uz' ? 'Davomiyligi' : 'Duration'}
                         </span>
                         <span className="text-navy font-bold text-sm sm:text-base mt-0.5 sm:mt-1 tabular-nums">
                             {tourT?.duration ? (
-                                typeof tourT.duration === 'string' && /[a-zA-Zа-яА-Я]/.test(tourT.duration)
+                                typeof tourT.duration === 'string' && /[^\d\s]/.test(tourT.duration)
                                     ? tourT.duration
                                     : (() => {
                                         const days = Math.max(1, Number(tourT.duration) || 1);
@@ -141,13 +149,13 @@ function Show({ tour }: Props) {
                                             ? `${days} Kun / ${nights} Tun`
                                             : `${days} Days / ${nights} Nights`;
                                     })()
-                            ) : 'Flexible'}
+                            ) : (locale === 'ru' ? 'Гибкий график' : locale === 'uz' ? 'Moslashuvchan' : 'Flexible')}
                         </span>
                     </div>
 
                     <div className="summary-dashboard-item">
                         <span className="text-[0.58rem] sm:text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-0.5 sm:mb-1">
-                            {t('tours.transportation')}
+                            {locale === 'ru' ? 'Передвижение' : t('tours.transportation')}
                         </span>
                         <span className="text-navy font-bold text-xs sm:text-sm mt-0.5 sm:mt-1 line-clamp-2">
                             {tourT?.custom_transport || (
@@ -172,117 +180,89 @@ function Show({ tour }: Props) {
                 {/* Tour Description */}
                 {tourT?.description && (
                     <div className="text-gray-600 max-w-none mb-7 sm:mb-12">
-                        <p className="italic text-[0.78rem] sm:text-base lg:text-lg border-l-3 sm:border-l-4 border-gold pl-3.5 pr-3 py-2.5 sm:pl-6 sm:py-4 bg-gold/5 shadow-sm rounded-r-lg text-navy leading-relaxed font-serif">
+                        <p className="italic text-[0.78rem] sm:text-base lg:text-lg border-l-3 sm:border-l-4 border-gold pl-3.5 pr-3 py-2.5 sm:pl-6 sm:py-4 bg-gold/5 shadow-sm rounded-r-lg text-navy leading-relaxed font-serif whitespace-pre-line">
                             {tourT.description}
                         </p>
                     </div>
                 )}
 
-                {/* TIERED GROUP PRICING & SINGLE SUPPLEMENT SECTION */}
-                {(hasPricingTiers || tour.single_supplement) && (
-                    <div className="mb-8 sm:mb-14 bg-white rounded-xl sm:rounded-2xl border border-gold/30 shadow-lg overflow-hidden p-4 sm:p-7">
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4 pb-3 sm:pb-5 border-b border-gold/15 mb-3 sm:mb-5">
-                            <div>
-                                <span className="text-[0.6rem] sm:text-xs font-bold uppercase tracking-widest text-gold block mb-0.5 sm:mb-1">
-                                    {t('tours.pricing_table')}
-                                </span>
-                                <h3 className="font-serif text-lg sm:text-2xl lg:text-3xl text-navy font-bold">
-                                    {locale === 'ru' ? 'Стоимость тура в зависимости от группы' : locale === 'uz' ? 'Guruh hajmiga qarab tur narxi' : 'Tour Cost by Group Size'}
-                                </h3>
+                {/* INCLUDED, NOT INCLUDED & OPTIONAL ADD-ONS */}
+                {(hasIncluded || hasNotIncluded || hasOptionalAddons) && (
+                    <div className="space-y-4 sm:space-y-7 mb-10 sm:mb-16">
+                        {(hasIncluded || hasNotIncluded) && (
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-7">
+                                {/* Included */}
+                                {hasIncluded && (
+                                    <div className="bg-white rounded-xl sm:rounded-2xl border border-emerald-900/20 shadow-md p-4 sm:p-6 flex flex-col justify-between">
+                                        <div>
+                                            <div className="flex items-center gap-2 pb-2.5 mb-3 sm:pb-4 sm:mb-5 border-b border-emerald-100">
+                                                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
+                                                    <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
+                                                </div>
+                                                <h3 className="font-serif text-lg sm:text-2xl font-bold text-navy">
+                                                    {t('tours.price_includes')}
+                                                </h3>
+                                            </div>
+                                            <ul className="space-y-2 sm:space-y-3">
+                                                {tourT.included!.map((item, idx) => (
+                                                    <li key={idx} className="flex items-start gap-2 sm:gap-3 text-[0.72rem] sm:text-sm text-slate-700 leading-snug sm:leading-relaxed">
+                                                        <span className="text-emerald-600 font-bold text-sm sm:text-base mt-0.5 shrink-0">✓</span>
+                                                        <span>{item}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                )}
+
+                                {/* Not Included */}
+                                {hasNotIncluded && (
+                                    <div className="bg-white rounded-xl sm:rounded-2xl border border-rose-900/20 shadow-md p-4 sm:p-6 flex flex-col justify-between">
+                                        <div>
+                                            <div className="flex items-center gap-2 pb-2.5 mb-3 sm:pb-4 sm:mb-5 border-b border-rose-100">
+                                                <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-rose-100 flex items-center justify-center text-rose-700 shrink-0">
+                                                    <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
+                                                </div>
+                                                <h3 className="font-serif text-lg sm:text-2xl font-bold text-navy">
+                                                    {t('tours.price_not_includes')}
+                                                </h3>
+                                            </div>
+                                            <ul className="space-y-2 sm:space-y-3">
+                                                {tourT.not_included!.map((item, idx) => (
+                                                    <li key={idx} className="flex items-start gap-2 sm:gap-3 text-[0.72rem] sm:text-sm text-slate-700 leading-snug sm:leading-relaxed">
+                                                        <span className="text-rose-500 font-bold text-sm sm:text-base mt-0.5 shrink-0">✕</span>
+                                                        <span>{item}</span>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    </div>
+                                )}
                             </div>
-                            {tour.single_supplement && (
-                                <div className="inline-flex items-center gap-1.5 sm:gap-2 bg-gold/10 border border-gold/30 px-2.5 py-1.5 sm:px-4 sm:py-2 rounded-lg sm:rounded-xl text-[0.65rem] sm:text-xs font-bold text-navy">
-                                    <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold shrink-0" />
-                                    <span>
-                                        {locale === 'ru' 
-                                            ? `*Доплата за 1-местное размещение: $${tour.single_supplement} с человека`
+                        )}
+
+                        {hasOptionalAddons && (
+                            <div className="bg-white rounded-xl sm:rounded-2xl border border-gold/30 shadow-md p-4 sm:p-6">
+                                <div className="flex items-center gap-2 pb-2.5 mb-3 sm:pb-4 sm:mb-5 border-b border-gold/15">
+                                    <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-gold/15 flex items-center justify-center text-gold shrink-0">
+                                        <PlusCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                                    </div>
+                                    <h3 className="font-serif text-lg sm:text-2xl font-bold text-navy">
+                                        {locale === 'ru'
+                                            ? 'Дополнительно в программу тура можно включить (с доплатой):'
                                             : locale === 'uz'
-                                            ? `*Bir kishilik xona uchun qo'shimcha to'lov: $${tour.single_supplement} kishiga`
-                                            : `*Single supplement: $${tour.single_supplement} per person`}
-                                    </span>
+                                            ? 'Tur dasturiga qo‘shimcha ravishda kiritish mumkin (qo‘shimcha to‘lov evaziga):'
+                                            : 'Optional Additions to the Tour Program (with surcharge):'}
+                                    </h3>
                                 </div>
-                            )}
-                        </div>
-
-                        {hasPricingTiers && (
-                            <div className="overflow-x-auto">
-                                <table className="w-full text-left border-collapse">
-                                    <thead>
-                                        <tr className="bg-navy/5 text-navy font-serif text-[0.65rem] sm:text-sm uppercase tracking-wider border-b border-gold/20">
-                                            <th className="py-2 px-3 sm:py-3 sm:px-4 font-bold rounded-l-lg">{t('tours.group_size')}</th>
-                                            <th className="py-2 px-3 sm:py-3 sm:px-4 font-bold rounded-r-lg text-right">{t('tours.price_per_person')}</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-gold/10">
-                                        {pricingTiers.map((tier, tIdx) => (
-                                            <tr key={tIdx} className="hover:bg-gold/5 transition-colors">
-                                                <td className="py-2.5 px-3 sm:py-3.5 sm:px-4 text-navy font-medium text-xs sm:text-sm flex items-center gap-1.5 sm:gap-2">
-                                                    <Users className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold shrink-0" />
-                                                    <span>{tier.group_size}</span>
-                                                </td>
-                                                <td className="py-2.5 px-3 sm:py-3.5 sm:px-4 text-right font-serif font-bold text-sm sm:text-lg text-turquoise tabular-nums">
-                                                    ${tier.price_per_person}
-                                                    <span className="text-[0.65rem] sm:text-xs font-sans text-gray-500 font-normal ml-1">
-                                                        / {locale === 'ru' ? 'чел' : locale === 'uz' ? 'kishi' : 'person'}
-                                                    </span>
-                                                </td>
-                                            </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
-                            </div>
-                        )}
-                    </div>
-                )}
-
-                {/* THE PRICE INCLUDES & NOT INCLUDED IN THE PRICE */}
-                {(hasIncluded || hasNotIncluded) && (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-7 mb-10 sm:mb-16">
-                        {/* Included */}
-                        {hasIncluded && (
-                            <div className="bg-white rounded-xl sm:rounded-2xl border border-emerald-900/20 shadow-md p-4 sm:p-6 flex flex-col justify-between">
-                                <div>
-                                    <div className="flex items-center gap-2 pb-2.5 mb-3 sm:pb-4 sm:mb-5 border-b border-emerald-100">
-                                        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-700 shrink-0">
-                                            <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
-                                        </div>
-                                        <h3 className="font-serif text-lg sm:text-2xl font-bold text-navy">
-                                            {t('tours.price_includes')}
-                                        </h3>
-                                    </div>
-                                    <ul className="space-y-2 sm:space-y-3">
-                                        {tourT.included!.map((item, idx) => (
-                                            <li key={idx} className="flex items-start gap-2 sm:gap-3 text-[0.72rem] sm:text-sm text-slate-700 leading-snug sm:leading-relaxed">
-                                                <span className="text-emerald-600 font-bold text-sm sm:text-base mt-0.5 shrink-0">✓</span>
-                                                <span>{item}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            </div>
-                        )}
-
-                        {/* Not Included */}
-                        {hasNotIncluded && (
-                            <div className="bg-white rounded-xl sm:rounded-2xl border border-rose-900/20 shadow-md p-4 sm:p-6 flex flex-col justify-between">
-                                <div>
-                                    <div className="flex items-center gap-2 pb-2.5 mb-3 sm:pb-4 sm:mb-5 border-b border-rose-100">
-                                        <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-rose-100 flex items-center justify-center text-rose-700 shrink-0">
-                                            <X className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[3]" />
-                                        </div>
-                                        <h3 className="font-serif text-lg sm:text-2xl font-bold text-navy">
-                                            {t('tours.price_not_includes')}
-                                        </h3>
-                                    </div>
-                                    <ul className="space-y-2 sm:space-y-3">
-                                        {tourT.not_included!.map((item, idx) => (
-                                            <li key={idx} className="flex items-start gap-2 sm:gap-3 text-[0.72rem] sm:text-sm text-slate-700 leading-snug sm:leading-relaxed">
-                                                <span className="text-rose-500 font-bold text-sm sm:text-base mt-0.5 shrink-0">✕</span>
-                                                <span>{item}</span>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
+                                <ul className="space-y-2 sm:space-y-3">
+                                    {tourT.optional_addons!.map((item, idx) => (
+                                        <li key={idx} className="flex items-start gap-2 sm:gap-3 text-[0.72rem] sm:text-sm text-slate-700 leading-snug sm:leading-relaxed">
+                                            <Sparkles className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-gold mt-0.5 shrink-0" />
+                                            <span>- {item}</span>
+                                        </li>
+                                    ))}
+                                </ul>
                             </div>
                         )}
                     </div>
@@ -306,82 +286,103 @@ function Show({ tour }: Props) {
                                     <div className="space-y-3 w-full">
                                         {events.map((event) => {
                                             const et = event.translations.find(st => st.locale === locale) || event.translations[0];
-                                            const isSelected = event.id === activeEvent?.id;
+                                            const isExpanded = expandedEventIds.includes(event.id);
                                             const eventImg = event.main_image || event.images?.[0];
+                                            const panelId = `schedule-panel-${event.id}`;
                                             return (
                                                 <div
                                                     key={event.id}
-                                                    onClick={() => setSelectedEventId(event.id)}
-                                                    className={`w-full text-left p-3 sm:p-4 rounded-xl border transition-all duration-300 cursor-pointer flex flex-col gap-1.5 sm:gap-2 relative z-10 ${
-                                                        isSelected
+                                                    className={`w-full rounded-xl border transition-all duration-300 relative z-10 overflow-hidden ${
+                                                        isExpanded
                                                             ? 'bg-navy border-gold text-white shadow-md'
-                                                            : 'bg-white border-gold/15 text-navy hover:border-gold/50 hover:bg-gold/5'
+                                                            : 'bg-white border-gold/20 text-navy hover:border-gold/60 hover:bg-gold/5 shadow-xs'
                                                     }`}
                                                 >
-                                                    <div className="flex items-center gap-2.5 sm:gap-3 w-full">
-                                                        {eventImg ? (
-                                                            <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden flex-shrink-0 border shadow-sm ${
-                                                                isSelected ? 'border-gold ring-1 ring-gold/50' : 'border-gold/30'
-                                                            }`}>
-                                                                <img
-                                                                    src={eventImg.path}
-                                                                    alt={et.title}
-                                                                    className="w-full h-full object-cover"
-                                                                />
-                                                            </div>
-                                                        ) : (
-                                                            <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm flex-shrink-0 ${
-                                                                isSelected ? 'bg-gold/25 text-gold' : 'bg-navy/5 text-navy'
-                                                            }`}>
-                                                                {getTimeIcon(event.time)}
-                                                            </div>
-                                                        )}
-                                                        <div className="flex-1 min-w-0">
-                                                            {event.time && (
-                                                                <span className={`font-mono text-[10px] font-bold block ${
-                                                                    isSelected ? 'text-gold' : 'text-gold-muted'
+                                                    <button
+                                                        type="button"
+                                                        aria-expanded={isExpanded}
+                                                        aria-controls={panelId}
+                                                        onClick={() => toggleScheduleDropdown(event.id)}
+                                                        className="w-full text-left p-3 sm:p-4 cursor-pointer flex items-center justify-between gap-2.5 sm:gap-3 focus-visible:outline-2 focus-visible:outline-gold focus-visible:-outline-offset-2 rounded-xl"
+                                                    >
+                                                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
+                                                            {eventImg ? (
+                                                                <div className={`w-9 h-9 sm:w-10 sm:h-10 rounded-lg overflow-hidden flex-shrink-0 border shadow-sm ${
+                                                                    isExpanded ? 'border-gold ring-1 ring-gold/50' : 'border-gold/30'
                                                                 }`}>
-                                                                    {event.time.substring(0, 5)}
-                                                                </span>
+                                                                    <img
+                                                                        src={eventImg.path}
+                                                                        alt={et.title}
+                                                                        className="w-full h-full object-cover"
+                                                                    />
+                                                                </div>
+                                                            ) : (
+                                                                <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-xs sm:text-sm flex-shrink-0 ${
+                                                                    isExpanded ? 'bg-gold/25 text-gold' : 'bg-navy/5 text-navy'
+                                                                }`}>
+                                                                    {getTimeIcon(event.time)}
+                                                                </div>
                                                             )}
-                                                            <h5 className={`font-serif text-sm sm:text-base font-bold leading-tight ${
-                                                                isSelected ? 'text-white' : 'text-navy'
-                                                            }`}>
-                                                                {et.title}
-                                                            </h5>
+                                                            <div className="flex-1 min-w-0">
+                                                                {event.time && (
+                                                                    <span className={`font-mono text-[10px] font-bold block ${
+                                                                        isExpanded ? 'text-gold' : 'text-gold-muted'
+                                                                    }`}>
+                                                                        {event.time.substring(0, 5)}
+                                                                    </span>
+                                                                )}
+                                                                <h5 className={`font-serif text-sm sm:text-base font-bold leading-tight ${
+                                                                    isExpanded ? 'text-white' : 'text-navy'
+                                                                }`}>
+                                                                    {et.title}
+                                                                </h5>
+                                                            </div>
                                                         </div>
-                                                    </div>
-                                                    
-                                                    {/* Expanding description wrapper */}
+                                                        <span className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-colors ${
+                                                            isExpanded ? 'bg-gold/20 text-gold' : 'bg-navy/5 text-navy/60'
+                                                        }`}>
+                                                            <ChevronDown
+                                                                className={`w-4 h-4 transition-transform duration-200 ${
+                                                                    isExpanded ? 'rotate-180' : ''
+                                                                }`}
+                                                            />
+                                                        </span>
+                                                    </button>
+
+                                                    {/* Expandable dropdown body showing full verbatim schedule data */}
                                                     <AnimatePresence initial={false}>
-                                                        {isSelected && (
+                                                        {isExpanded && (
                                                             <motion.div
+                                                                id={panelId}
                                                                 initial={{ opacity: 0, height: 0 }}
                                                                 animate={{ opacity: 1, height: 'auto' }}
                                                                 exit={{ opacity: 0, height: 0 }}
-                                                                transition={{ duration: 0.25 }}
-                                                                className="pl-0 sm:pl-11 pr-0 sm:pr-2 pb-1 overflow-hidden"
+                                                                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                                                className="overflow-hidden"
                                                             >
-                                                                {eventImg && (
-                                                                    <div
-                                                                        className="lg:hidden mt-2 mb-2.5 h-40 sm:h-48 rounded-lg overflow-hidden border border-gold/30 shadow-sm cursor-pointer"
-                                                                        onClick={(e) => {
-                                                                            e.stopPropagation();
-                                                                            setIsModalOpen(true);
-                                                                        }}
-                                                                    >
-                                                                        <img
-                                                                            src={eventImg.path}
-                                                                            alt={et.title}
-                                                                            loading="lazy"
-                                                                            decoding="async"
-                                                                            className="w-full h-full object-cover"
-                                                                        />
-                                                                    </div>
-                                                                )}
-                                                                <p className="text-ivory/85 text-[0.72rem] sm:text-xs leading-relaxed border-t border-gold/10 pt-2 mt-1">
-                                                                    {et.description}
-                                                                </p>
+                                                                <div className="px-3 sm:px-4 sm:pl-16 pb-3.5 sm:pb-4">
+                                                                    {eventImg && (
+                                                                        <div
+                                                                            className="lg:hidden mt-1 mb-3 h-40 sm:h-48 rounded-lg overflow-hidden border border-gold/30 shadow-sm cursor-pointer"
+                                                                            onClick={(e) => {
+                                                                                e.stopPropagation();
+                                                                                setPhotoEventId(event.id);
+                                                                                setIsModalOpen(true);
+                                                                            }}
+                                                                        >
+                                                                            <img
+                                                                                src={eventImg.path}
+                                                                                alt={et.title}
+                                                                                loading="lazy"
+                                                                                decoding="async"
+                                                                                className="w-full h-full object-cover"
+                                                                            />
+                                                                        </div>
+                                                                    )}
+                                                                    <p className="text-ivory/95 text-[0.72rem] sm:text-xs leading-relaxed border-t border-gold/20 pt-2.5 whitespace-pre-line">
+                                                                        {et.description}
+                                                                    </p>
+                                                                </div>
                                                             </motion.div>
                                                         )}
                                                     </AnimatePresence>
@@ -530,8 +531,7 @@ function Show({ tour }: Props) {
                 inquiryType="tour"
                 tourId={tour.id}
                 subjectTitle={tourT?.title || tour.slug}
-                baseCost={tour.cost}
-                pricingTiers={pricingTiers}
+                hidePricing={true}
             />
         </div>
     );

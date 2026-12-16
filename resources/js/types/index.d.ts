@@ -174,6 +174,7 @@ export interface TourTranslation {
     description: string;
     included?: string[] | null;
     not_included?: string[] | null;
+    optional_addons?: string[] | null;
     pricing_tiers?: TourPricingTier[] | null;
 }
 

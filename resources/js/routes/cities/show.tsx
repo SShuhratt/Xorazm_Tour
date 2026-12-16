@@ -266,7 +266,13 @@ function Show({ city }: Props) {
                         <h3 className="font-serif text-xl sm:text-3xl text-navy mb-5 sm:mb-8">
                             {t('cities.adventures_in', { name: translation.name })}
                         </h3>
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
+                        <div className={
+                            city.tours.length === 1
+                                ? 'grid grid-cols-1 max-w-md mx-auto gap-4 sm:gap-5'
+                                : city.tours.length === 2
+                                ? 'grid grid-cols-2 max-w-4xl mx-auto gap-3 sm:gap-5'
+                                : 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5'
+                        }>
                             {city.tours.map((tour) => {
                                 const tourT = tour.translations?.find(t => t.locale === locale)
                                     || tour.translations?.[0];
@@ -289,9 +295,6 @@ function Show({ city }: Props) {
                                                     Xorazm Tour
                                                 </div>
                                             )}
-                                            <div className="absolute top-2 right-2 bg-navy/85 backdrop-blur-sm text-gold px-2 py-0.5 rounded-full text-[10px] sm:text-xs font-bold font-sans tabular-nums">
-                                                ${tour.cost}
-                                            </div>
                                         </div>
                                         <div className="p-3 sm:p-4 flex flex-col flex-grow justify-between gap-2 min-w-0">
                                             <div className="min-w-0">

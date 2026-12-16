@@ -270,6 +270,9 @@ class TourAdminController extends Controller
                 $notIncluded = !empty($trans['not_included']) && is_array($trans['not_included'])
                     ? array_values(array_filter($trans['not_included'], fn ($item) => trim((string) $item) !== ''))
                     : [];
+                $optionalAddons = !empty($trans['optional_addons']) && is_array($trans['optional_addons'])
+                    ? array_values(array_filter($trans['optional_addons'], fn ($item) => trim((string) $item) !== ''))
+                    : [];
                 $transPricingTiers = $this->filterPricingTiers($trans['pricing_tiers'] ?? null) ?? [];
 
                 TourTranslation::updateOrCreate(
@@ -282,6 +285,7 @@ class TourAdminController extends Controller
                         'description' => $trans['description'] ?? '',
                         'included' => $included,
                         'not_included' => $notIncluded,
+                        'optional_addons' => $optionalAddons,
                         'pricing_tiers' => $transPricingTiers,
                     ]
                 );

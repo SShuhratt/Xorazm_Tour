@@ -98,6 +98,7 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                 description: '',
                 included: [],
                 not_included: [],
+                optional_addons: [],
                 pricing_tiers: [],
             }
         );
@@ -164,6 +165,7 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                     'Camel riding and boat trips on Lake Akchakul: paid separately on-site (approx. $10 per person)',
                     'Additional services at the Arda Khiva complex'
                 ],
+                optional_addons: Array.isArray(getTrans('en').optional_addons) ? getTrans('en').optional_addons! : [],
             },
             ru: {
                 title: getTrans('ru').title || '',
@@ -187,6 +189,7 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                     'Катание на верблюдах и прогулка на лодке по озеру Акчакуль (~$10 с чел)',
                     'Дополнительные услуги в комплексе Арда Хива'
                 ],
+                optional_addons: Array.isArray(getTrans('ru').optional_addons) ? getTrans('ru').optional_addons! : [],
             },
             uz: {
                 title: getTrans('uz').title || '',
@@ -210,6 +213,7 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                     'Aqchako\'l ko\'lida tuya minish va qayiqda sayr qilish (~kishiga $10)',
                     'Arda Xiva majmuasidagi qo\'shimcha pullik xizmatlar'
                 ],
+                optional_addons: Array.isArray(getTrans('uz').optional_addons) ? getTrans('uz').optional_addons! : [],
             },
         },
         city_ids: tour?.cities?.map((c) => c.id) || [],
@@ -290,6 +294,7 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                     pricing_tiers: mappedTiers,
                     included: [...(sourceData.included || [])],
                     not_included: [...(sourceData.not_included || [])],
+                    optional_addons: [...(sourceData.optional_addons || [])],
                 },
             },
             schedules: updatedSchedules,
@@ -308,6 +313,7 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                 translatedDescription,
                 translatedIncluded,
                 translatedNotIncluded,
+                translatedOptionalAddons,
                 translatedSchedules,
             ] = await Promise.all([
                 autoTranslateText(sourceData.title || '', activeTab, fromLang),
@@ -316,6 +322,7 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                 autoTranslateText(sourceData.description || '', activeTab, fromLang),
                 Promise.all((sourceData.included || []).map((item) => autoTranslateText(item, activeTab, fromLang))),
                 Promise.all((sourceData.not_included || []).map((item) => autoTranslateText(item, activeTab, fromLang))),
+                Promise.all((sourceData.optional_addons || []).map((item) => autoTranslateText(item, activeTab, fromLang))),
                 Promise.all(
                     data.schedules.map(async (sched: ScheduleFormItem) => {
                         const src = sched.translations[fromLang];
@@ -356,6 +363,7 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                         pricing_tiers: mappedTiers,
                         included: translatedIncluded,
                         not_included: translatedNotIncluded,
+                        optional_addons: translatedOptionalAddons,
                     },
                 },
                 schedules: translatedSchedules,
@@ -449,6 +457,23 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
         const currentList = [...(data.translations[lang].not_included || [])];
         currentList.splice(index, 1);
         handleTransChange(lang, 'not_included', currentList);
+    };
+
+    const addOptionalAddonItem = (lang: 'en' | 'ru' | 'uz') => {
+        const currentList = data.translations[lang].optional_addons || [];
+        handleTransChange(lang, 'optional_addons', [...currentList, '']);
+    };
+
+    const updateOptionalAddonItem = (lang: 'en' | 'ru' | 'uz', index: number, value: string) => {
+        const currentList = [...(data.translations[lang].optional_addons || [])];
+        currentList[index] = value;
+        handleTransChange(lang, 'optional_addons', currentList);
+    };
+
+    const removeOptionalAddonItem = (lang: 'en' | 'ru' | 'uz', index: number) => {
+        const currentList = [...(data.translations[lang].optional_addons || [])];
+        currentList.splice(index, 1);
+        handleTransChange(lang, 'optional_addons', currentList);
     };
 
     // Batch Schedule Translation / Copy
@@ -918,6 +943,46 @@ export default function TourEdit({ tour, cities = [], hotels = [], transports = 
                                         <p className="text-[11px] text-slate-500 italic">No exclusions added yet. Click &quot;Add Excluded Item&quot; or Copy from another language.</p>
                                     )}
                                 </div>
+                            </div>
+                        </div>
+
+                        {/* Optional Add-ons (Additional Fee) */}
+                        <div className="bg-slate-950 p-4 rounded-xl border border-amber-500/20 space-y-3 mt-4">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h4 className="text-xs font-bold text-amber-400 uppercase tracking-wider">
+                                    Optional Add-Ons ({activeTab.toUpperCase()})
+                                </h4>
+                                <button
+                                    type="button"
+                                    onClick={() => addOptionalAddonItem(activeTab)}
+                                    className="px-2.5 py-1 bg-amber-950 text-amber-300 border border-amber-800/40 text-[11px] font-bold rounded-lg hover:bg-amber-900 transition-colors flex items-center gap-1"
+                                >
+                                    <Plus className="w-3.5 h-3.5" /> Add Optional Add-On
+                                </button>
+                            </div>
+                            <div className="space-y-2">
+                                {(data.translations[activeTab].optional_addons || []).map((item: string, aIdx: number) => (
+                                    <div key={aIdx} className="flex items-center gap-2">
+                                        <span className="text-amber-400 font-bold text-xs">+</span>
+                                        <input
+                                            type="text"
+                                            value={item}
+                                            onChange={(e) => updateOptionalAddonItem(activeTab, aIdx, e.target.value)}
+                                            placeholder="e.g. Khorezm Silk Museum masterclass..."
+                                            className="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-xs text-white focus:outline-none focus:border-amber-500"
+                                        />
+                                        <button
+                                            type="button"
+                                            onClick={() => removeOptionalAddonItem(activeTab, aIdx)}
+                                            className="p-1.5 text-slate-500 hover:text-red-400 transition-colors"
+                                        >
+                                            <Trash2 className="w-3.5 h-3.5" />
+                                        </button>
+                                    </div>
+                                ))}
+                                {(data.translations[activeTab].optional_addons || []).length === 0 && (
+                                    <p className="text-[11px] text-slate-500 italic">No optional add-ons added yet.</p>
+                                )}
                             </div>
                         </div>
                     </div>

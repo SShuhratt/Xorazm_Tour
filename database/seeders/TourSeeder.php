@@ -91,6 +91,7 @@ class TourSeeder extends Seeder
         $tours = [
             [
                 'slug' => 'classic-uzbekistan',
+                'status' => 'inactive',
                 'category' => 'cultural',
                 'cost' => 600,
                 'max_group_size' => 14,
@@ -135,6 +136,7 @@ class TourSeeder extends Seeder
             ],
             [
                 'slug' => 'khiva-bukhara-tashkent',
+                'status' => 'inactive',
                 'category' => 'adventure',
                 'cost' => 650,
                 'max_group_size' => 14,
@@ -183,6 +185,7 @@ class TourSeeder extends Seeder
             ],
             [
                 'slug' => 'samarkand-tashkent-bukhara',
+                'status' => 'inactive',
                 'category' => 'premium',
                 'cost' => 580,
                 'max_group_size' => 12,
@@ -227,6 +230,7 @@ class TourSeeder extends Seeder
             ],
             [
                 'slug' => 'khiva-tashkent-tour',
+                'status' => 'inactive',
                 'category' => 'adventure',
                 'cost' => 500,
                 'max_group_size' => 14,
@@ -271,6 +275,7 @@ class TourSeeder extends Seeder
             ],
             [
                 'slug' => 'bukhara-samarkand-tour',
+                'status' => 'inactive',
                 'category' => 'cultural',
                 'cost' => 450,
                 'max_group_size' => 14,
@@ -315,6 +320,7 @@ class TourSeeder extends Seeder
             ],
             [
                 'slug' => 'samarkand-tashkent-tour',
+                'status' => 'inactive',
                 'category' => 'cultural',
                 'cost' => 420,
                 'max_group_size' => 14,
@@ -357,8 +363,176 @@ class TourSeeder extends Seeder
                     ],
                 ],
             ],
+        ];
+
+        $tours = array_merge($tours, self::officialDocxTours());
+
+        foreach ($tours as $data) {
+            self::upsertTourRecord($data, $defaultPricingTiers);
+        }
+    }
+
+    public static function upsertTourRecord(array $data, ?array $defaultPricingTiers = null): Tour
+    {
+        $defaultPricingTiers ??= [
+            'en' => [],
+            'ru' => [],
+            'uz' => [],
+        ];
+
+        $existingTour = Tour::where('slug', $data['slug'])->first();
+        $attrs = [
+            'status' => $data['status'] ?? 'active',
+            'category' => $data['category'] ?? 'cultural',
+            'cost'   => $data['cost'],
+            'max_group_size' => $data['max_group_size'] ?? null,
+            'single_supplement' => $data['single_supplement'] ?? null,
+            'pricing_tiers' => $data['pricing_tiers'] ?? null,
+        ];
+
+        if (!$existingTour) {
+            $minOrder = Tour::min('sort_order');
+            if ($minOrder !== null && $minOrder <= 1) {
+                Tour::query()->increment('sort_order', 2 - $minOrder);
+            }
+            $attrs['sort_order'] = $data['sort_order'] ?? 1;
+        } elseif (isset($data['sort_order'])) {
+            $attrs['sort_order'] = $data['sort_order'];
+        }
+
+        $tour = Tour::updateOrCreate(
+            ['slug' => $data['slug']],
+            $attrs
+        );
+
+        if (!empty($data['cities'])) {
+            $citySync = [];
+            foreach ($data['cities'] as $index => $citySlug) {
+                $city = City::where('slug', $citySlug)->first();
+                if ($city) {
+                    $citySync[$city->id] = ['order' => $index + 1];
+
+                    $hotels = Hotel::where('city_id', $city->id)
+                        ->pluck('id')
+                        ->unique();
+
+                    foreach ($hotels as $hotelId) {
+                        $tour->hotels()->syncWithoutDetaching($hotelId);
+                    }
+                }
+            }
+            $tour->cities()->sync($citySync);
+        }
+
+        if (!empty($data['transports'])) {
+            $transportIds = [];
+            foreach ($data['transports'] as $slug) {
+                $transport = Transport::where('slug', $slug)->first();
+                if ($transport) {
+                    $transportIds[] = $transport->id;
+                }
+            }
+            $tour->transports()->sync($transportIds);
+        }
+
+        foreach ($data['translations'] as $locale => $t) {
+            TourTranslation::updateOrCreate(
+                ['tour_id' => $tour->id, 'locale' => $locale],
+                [
+                    'title'            => $t['title'],
+                    'route'            => $t['route'] ?? '',
+                    'custom_transport' => $t['custom_transport'] ?? null,
+                    'duration'         => $t['duration'] ?? 1,
+                    'description'      => $t['description'] ?? '',
+                    'included'         => $t['included'] ?? [],
+                    'not_included'     => $t['not_included'] ?? [],
+                    'optional_addons'  => $t['optional_addons'] ?? [],
+                    'pricing_tiers'    => $t['pricing_tiers'] ?? ($defaultPricingTiers[$locale] ?? []),
+                ]
+            );
+        }
+
+        if (!empty($data['images'])) {
+            Image::where('imageable_type', Tour::class)
+                ->where('imageable_id', $tour->id)
+                ->delete();
+
+            foreach ($data['images'] as $imgIdx => $imgPath) {
+                $img = Image::create([
+                    'imageable_type' => Tour::class,
+                    'imageable_id'   => $tour->id,
+                    'path'           => $imgPath,
+                    'is_main'        => $imgIdx === 0,
+                    'order'          => $imgIdx + 1,
+                ]);
+
+                foreach (['en', 'ru', 'uz'] as $loc) {
+                    $img->translations()->create([
+                        'locale' => $loc,
+                        'alt'    => ($data['translations'][$loc]['title'] ?? $tour->slug) . ' #' . ($imgIdx + 1),
+                    ]);
+                }
+            }
+        }
+
+        if (!empty($data['schedules'])) {
+            $existingScheduleIds = TourSchedule::where('tour_id', $tour->id)->pluck('id');
+            if ($existingScheduleIds->isNotEmpty()) {
+                Image::where('imageable_type', TourSchedule::class)
+                    ->whereIn('imageable_id', $existingScheduleIds)
+                    ->delete();
+                TourScheduleTranslation::whereIn('tour_schedule_id', $existingScheduleIds)->delete();
+                TourSchedule::whereIn('id', $existingScheduleIds)->delete();
+            }
+
+            foreach ($data['schedules'] as $schedData) {
+                $schedule = TourSchedule::create([
+                    'tour_id' => $tour->id,
+                    'day'     => $schedData['day'],
+                    'time'    => $schedData['time'] ?? null,
+                ]);
+
+                foreach ($schedData['translations'] as $loc => $st) {
+                    TourScheduleTranslation::create([
+                        'tour_schedule_id' => $schedule->id,
+                        'locale'           => $loc,
+                        'title'            => $st['title'],
+                        'description'      => $st['description'],
+                    ]);
+                }
+
+                if (!empty($schedData['image'])) {
+                    $sImg = Image::create([
+                        'imageable_type' => TourSchedule::class,
+                        'imageable_id'   => $schedule->id,
+                        'path'           => $schedData['image'],
+                        'is_main'        => true,
+                        'order'          => 1,
+                    ]);
+
+                    foreach (['en', 'ru', 'uz'] as $loc) {
+                        $sImg->translations()->create([
+                            'locale' => $loc,
+                            'alt'    => $schedData['translations'][$loc]['title'] ?? $tour->slug,
+                        ]);
+                    }
+                }
+            }
+        }
+
+        return $tour;
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public static function officialDocxTours(): array
+    {
+        return [
             [
                 'slug' => 'khiva-khanate-journey',
+                'status' => 'active',
+                'sort_order' => 2,
                 'category' => 'cultural',
                 'cost' => 365,
                 'max_group_size' => 10,
@@ -377,224 +551,247 @@ class TourSeeder extends Seeder
                 'translations' => [
                     'en' => [
                         'title' => 'Journey to the Khanate of Khiva',
-                        'route' => 'Moscow – Urgench – Khiva – Urgench – Moscow',
-                        'custom_transport' => 'Plane, air-conditioned minibus',
-                        'duration' => 4,
-                        'description' => 'A 4-day / 3-night sightseeing and gastronomic tour to the fairy-tale city of Khiva (05.03.2027 – 08.03.2027), offering full immersion into the magic, crafts, and cuisine of the Great Silk Road.',
+                        'route' => 'Moscow – Urgench – Khiva – Urgench – Moscow.',
+                        'custom_transport' => 'Plane, air-conditioned minibus.',
+                        'duration' => '4 days / 3 nights.',
+                        'description' => 'Sightseeing & gastronomic tour in the fairy-tale city of Khiva (Uzbekistan), for full immersion into the magic atmosphere of the Great Silk Road',
                         'pricing_tiers' => [
                             ['group_size' => '10 people', 'price_per_person' => 365],
                         ],
                         'included' => [
-                            'Double hotel accommodation (3 nights) with breakfast (Asia Khiva or similar)',
-                            'All airport meet-and-greet transfers and excursion transfers by comfortable air-conditioned minibus',
-                            'Escort guide services (3 days)',
-                            'Entrance tickets to museums and historical attractions',
-                            'Khorezm melon tasting',
-                            'Meals: 3 lunches (including a Khiva diet plov masterclass) and 2 dinners',
-                            'Folklore concert',
+                            'Double hotel accommodation, 3 nights, with breakfast;',
+                            'All airport meet-and-greet services as well as excursion transfers in a comfortable minibus;',
+                            'Escort guide services, 3 days;',
+                            'Entrance tickets to museums and attractions;',
+                            'Melon tasting;',
+                            'Meals, 3 lunches (including masterclass) and 2 dinners;',
+                            'Folklore concert.',
                         ],
                         'not_included' => [
-                            'Airfare',
-                            'Personal expenses',
+                            'Airfare;',
+                            'Personal expenses.',
                         ],
+                        'optional_addons' => [],
                     ],
                     'ru' => [
                         'title' => 'Путешествие в Хивинское ханство',
-                        'route' => 'Москва – Ургенч – Хива – Ургенч – Москва',
-                        'custom_transport' => 'Самолет, микроавтобус с кондиционером',
-                        'duration' => 4,
-                        'description' => 'Экскурсионно-гастрономический тур (4 дня / 3 ночи, 05.03.2027 – 08.03.2027) в сказочном городе Хива (Узбекистан) для полного погружения в атмосферу магии Великого Шелкового пути.',
+                        'route' => 'Москва – Ургенч – Хива – Ургенч – Москва.',
+                        'custom_transport' => 'самолет, микроавтобус с кондиционером.',
+                        'duration' => '4 дней / 3 ночей.',
+                        'description' => 'Экскурсионно – гастрономический тур в сказочном городе Хива (Узбекистан), для полного погружение в атмосферу магии Великой Шелковой Пути',
                         'pricing_tiers' => [
                             ['group_size' => '10 чел', 'price_per_person' => 365],
                         ],
                         'included' => [
-                            'Двухместное размещение в гостинице (3 ночи) с завтраком («Азия Хива» или аналогичная)',
-                            'Все встречи и проводы, а также трансферы во время экскурсий на комфортабельном микроавтобусе',
-                            'Услуги сопровождающего гида (3 дня)',
-                            'Входные билеты в музеи и достопримечательности',
-                            'Дегустация Хорезмской дыни',
-                            'Питание: 3 обеда (включая мастер-класс по приготовлению Хивинского плова) и 2 ужина',
-                            'Фольклорный концерт',
+                            'Двухместное размещение в гостинице, 3 ночей, с завтраком;',
+                            'Все встречи и проводы, а также трансферы во время экскурсий на комфортабельном микроавтобусе;',
+                            'Услуги гида сопровождающего, 3 дней;',
+                            'Входные билеты в музеи и достопримечательности;',
+                            'Дегустация дыни;',
+                            'Питание, 3 обеда (включая мастер класс) и 2 ужина;',
+                            'Фольклорный концерт.',
                         ],
                         'not_included' => [
-                            'Авиабилеты',
-                            'Личные расходы',
+                            'Авиабилеты;',
+                            'Личные расходы.',
                         ],
+                        'optional_addons' => [],
                     ],
                     'uz' => [
                         'title' => 'Xiva xonligiga sayohat',
-                        'route' => 'Moskva – Urganch – Xiva – Urganch – Moskva',
-                        'custom_transport' => 'Samolyot, konditsionerli mikroavtobus',
-                        'duration' => 4,
-                        'description' => 'Buyuk Ipak yo‘lining sehrli muhitiga to‘liq sho‘ng‘ish uchun mo‘ljallangan ertaknamo Xiva shahriga 4 kunlik / 3 kechalik (05.03.2027 – 08.03.2027) ekskursiya va gastronomik tur.',
+                        'route' => 'Moskva – Urganch – Xiva – Urganch – Moskva.',
+                        'custom_transport' => 'samolyot, konditsionerli mikroavtobus.',
+                        'duration' => '4 kun / 3 kecha.',
+                        'description' => 'Buyuk Ipak yo‘lining sehrli muhitiga to‘liq sho‘ng‘ish uchun ertaknamo Xiva shahrida (O‘zbekiston) ekskursiya va gastronomik tur',
                         'pricing_tiers' => [
                             ['group_size' => '10 kishi', 'price_per_person' => 365],
                         ],
                         'included' => [
-                            'Mehmonxonada ikki kishilik joylashish (3 kecha), nonushta bilan («Asia Khiva» yoki shunga o‘xshash)',
-                            'Aeroportda kutib olish/kuzatish va ekskursiyalar davomida qulay konditsionerli mikroavtobusda barcha transferlar',
-                            'Hamroh gid xizmatlari (3 kun)',
-                            'Muzeylar va tarixiy obidalarga kirish chiptalari',
-                            'Xorazm qovunlari degustatsiyasi',
-                            'Ovqatlanish: 3 ta tushlik (Xiva parhez palovi master-klassi bilan) va 2 ta kechki ovqat',
-                            'Folklor konserti',
+                            'Mehmonxonada ikki kishilik joylashish, 3 kecha, nonushta bilan;',
+                            'Barcha kutib olish va kuzatishlar hamda ekskursiyalar davomida qulay mikroavtobusda transferlar;',
+                            'Hamroh gid xizmatlari, 3 kun;',
+                            'Muzeylar va diqqatga sazovor joylarga kirish chiptalari;',
+                            'Qovun degustatsiyasi;',
+                            'Ovqatlanish, 3 ta tushlik (master-klass bilan) va 2 ta kechki ovqat;',
+                            'Folklor konserti.',
                         ],
                         'not_included' => [
-                            'Aviachiptalar',
-                            'Shaxsiy xarajatlar',
+                            'Aviachiptalar;',
+                            'Shaxsiy xarajatlar.',
                         ],
+                        'optional_addons' => [],
                     ],
                 ],
                 'schedules' => [
                     [
                         'day' => 1,
-                        'time' => '22:20:00',
+                        'time' => null,
                         'image' => 'XT_content/transports/domestic_flight.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Departure from Moscow (05.03.2027)',
-                                'description' => '22:20 Evening flight departure from Moscow (Vnukovo Airport) to Urgench.',
+                                'title' => 'Moscow, 05.03.2027.',
+                                'description' => '22:20 Departure from Moscow, Vnukovo.',
                             ],
                             'ru' => [
-                                'title' => 'Вылет из Москвы (05.03.2027)',
-                                'description' => '22:20 Вылет из Москвы (аэропорт Внуково) в Ургенч.',
+                                'title' => 'Москва, 05.03.2027г.',
+                                'description' => '22:20 Вылет из Москвы, Внуково.',
                             ],
                             'uz' => [
-                                'title' => 'Moskvadan uchish (05.03.2027)',
-                                'description' => '22:20 Moskva (Vnukovo aeroporti)dan Urganchga parvoz.',
+                                'title' => 'Moskva, 05.03.2027-y.',
+                                'description' => '22:20 Moskva, Vnukovodan uchish.',
                             ],
                         ],
                     ],
                     [
                         'day' => 2,
-                        'time' => '03:55:00',
-                        'image' => 'XT_content/transports/minibus.jpg',
-                        'translations' => [
-                            'en' => [
-                                'title' => 'Arrival in Urgench & Transfer to Khiva (06.03.2027)',
-                                'description' => '03:55 Arrival in Urgench. Airport greeting, 30-minute transfer and check-in at Asia Khiva Hotel (or similar). 07:00–10:00 Breakfast, free time to rest. 13:00 Lunch at the hotel restaurant.',
-                            ],
-                            'ru' => [
-                                'title' => 'Прилет в Ургенч и размещение в Хиве (06.03.2027)',
-                                'description' => '03:55 Прилет в Ургенч. Встреча в аэропорту с табличкой, трансфер (30 мин) и размещение в гостинице «Азия Хива» (или аналогичной). 07:00–10:00 Завтрак, отдых. 13:00 Обед в ресторане гостиницы.',
-                            ],
-                            'uz' => [
-                                'title' => 'Urganchga kelish va Xivaga joylashish (06.03.2027)',
-                                'description' => '03:55 Urganch aeroportiga qo‘nish, kutib olish va «Asia Khiva» (yoki shunga o‘xshash) mehmonxonasiga transfer (30 daqiqa). 07:00–10:00 Nonushta va dam olish. 13:00 Mehmonxona restoranida tushlik.',
-                            ],
-                        ],
-                    ],
-                    [
-                        'day' => 2,
-                        'time' => '14:00:00',
+                        'time' => null,
                         'image' => 'XT_content/khiva/Photos/khiva1.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Ichan-Kala UNESCO Guided Tour',
-                                'description' => 'Guided exploration of Ichan-Kala: Muhammad Amin Khan Madrasa & Kalta Minor Minaret (19th c.), Kunya-Ark Fortress and Kurinish-Khana throne hall (17th c.), Muhammad Rahimkhan Feruz Madrasa (19th c.), Mennonite Museum (Khiva Germans & Anna German heritage), plus woodcarving, handmade carpet, and puppet workshops.',
+                                'title' => 'Urgench - Khiva, 06.03.2027.',
+                                'description' => "03:55 Arrival in Urgench.\n"
+                                    . "Airport welcome with a «____________» signboard, transfer and check-in at Asia Khiva Hotel / similar, 30 min.\n"
+                                    . "07:00 – 10:00 Breakfast at the hotel.\n"
+                                    . "Free time.\n"
+                                    . "13:00 Lunch at the hotel restaurant.\n"
+                                    . "14:00 Excursions in the Ichan-Kala Museum-Reserve (UNESCO World Heritage Site):\n"
+                                    . "– Muhammad Amin Khan Madrasa and Kalta Minor Minaret (19th c.) – the calling card of the city,\n"
+                                    . "- Kunya-Ark Palace (residence of Khiva rulers), including Kurinish-Khana (reception hall of the Khiva khans, 17th c.);\n"
+                                    . "- Muhammad Rahimkhan Feruz Madrasa (19th c.) – ruler of Khiva who sat on the throne for 46 years.\n"
+                                    . "- Mennonite Museum – Khiva Germans, from whom the world-famous singer Anna German originates.\n"
+                                    . "- visits to woodcarving, handwoven carpet, puppetry workshops, and more.\n"
+                                    . "19:00 Dinner with a folklore concert at the national restaurant Mirzaboshi / similar, overlooking historic monuments.\n"
+                                    . "20:30 Night walk in Khiva – evening illumination of the fortress gives the city's historic sites a magical look.\n"
+                                    . "Overnight in Khiva.",
                             ],
                             'ru' => [
-                                'title' => 'Экскурсия по музею-заповеднику «Ичан-Кала»',
-                                'description' => 'Осмотр объектов ЮНЕСКО: медресе Мухаммед Амин-хана и минарет Кальта-Минор (XIX в.), крепость Куня-Арк и Куриниш-хана (XVII в.), медресе Мухаммад Рахимхана Феруза (XIX в.), музей меннонитов (история хивинских немцев и Анны Герман), мастерские резьбы по дереву, ковроткачества и кукловодов.',
+                                'title' => 'Ургенч- Хива, 06.03.2027г.',
+                                'description' => "03:55 Прилет в г. Ургенч.\n"
+                                    . "Встреча в аэропорту с табличкой «____________», трансфер и размещение в гостинице «Азия Хива», / похожие, 30 мин.\n"
+                                    . "07:00 – 10:00 Завтрак в гостинице.\n"
+                                    . "Свободное время.\n"
+                                    . "13:00 Обед в ресторане гостиницы.\n"
+                                    . "14:00 Экскурсии в музее заповеднике «Ичан Кала» (признан ЮНЕСКО как всемирное наследие):\n"
+                                    . "– медресе «Мухаммед Амин Хана» и минарет «Калта минор» (XIX) – визитная карточка города,\n"
+                                    . "- дворец «Куня Арк» (резиденция правителей Хивы), включая «Куриниш хана» (приемная Хивинских ханов, XVII);\n"
+                                    . "- медресе «Мухаммад Рахимхана Феруз» (XIX) – правитель Хивы который 46 лет был на троне.\n"
+                                    . "- музей меннонитов – Хивинские немцы, из которых родом всемирно известная певица Анна Герман.\n"
+                                    . "- посещение мастерские резьбы по дереву, изготовлению ковров вручную, мастера кукловода и др.\n"
+                                    . "19:00 Ужин с фольклорным концертом в национальном ресторане «Мирзабоши» / похожие, с видом на исторические объекты.\n"
+                                    . "20:30 Ночная прогулка в Хиве – ночная освещения крепости придает магический вид историческим объектам города.\n"
+                                    . "Ночь в Хиве.",
                             ],
                             'uz' => [
-                                'title' => 'Ichan-Qal’a muzey-qo‘riqxonasi bo‘ylab ekskursiya',
-                                'description' => 'YUNESKO merosi bo‘ylab sayohat: Muhammad Aminxon madrasasi va Kalta Minor (XIX asr), Ko‘hna Ark va Ko‘rinishxona (XVII asr), Muhammad Rahimxon Feruz madrasasi (XIX asr), Mennonitlar muzeyi (Xiva nemislari va Anna German merosi), yog‘och o‘ymakorligi, qo‘lda gilam to‘qish va qo‘g‘irchoq ustaxonalari.',
-                            ],
-                        ],
-                    ],
-                    [
-                        'day' => 2,
-                        'time' => '19:00:00',
-                        'image' => 'XT_content/festivals/Lazgi-festival/photo_2025-12-31_23-14-32.jpg',
-                        'translations' => [
-                            'en' => [
-                                'title' => 'Folklore Dinner & Night Walk in Khiva',
-                                'description' => '19:00 Dinner with live folklore concert at Mirzaboshi national restaurant overlooking historic monuments. 20:30 Magical illuminated night walk through Ichan-Kala. Overnight in Khiva.',
-                            ],
-                            'ru' => [
-                                'title' => 'Ужин с фольклорным концертом и ночная прогулка',
-                                'description' => '19:00 Ужин с фольклорным концертом в национальном ресторане «Мирзабоши» с видом на исторические памятники. 20:30 Ночная прогулка по освещенной крепости Ичан-Кала. Ночь в Хиве.',
-                            ],
-                            'uz' => [
-                                'title' => 'Folklor konsertli kechki ovqat va tungi sayr',
-                                'description' => '19:00 Tarixiy obidalarga qaragan «Mirzaboshi» milliy restoranida folklor konserti bilan kechki ovqat. 20:30 Chiroqlar bilan bezatilgan tungi Xiva bo‘ylab sehrli sayr. Xivada tunash.',
+                                'title' => 'Urganch - Xiva, 06.03.2027-y.',
+                                'description' => "03:55 Urganch shahriga qo‘nish.\n"
+                                    . "Aeroportda «____________» yozuvli taxtacha bilan kutib olish, «Asia Khiva» / shunga o‘xshash mehmonxonaga transfer va joylashish, 30 daq.\n"
+                                    . "07:00 – 10:00 Mehmonxonada nonushta.\n"
+                                    . "Bo‘sh vaqt.\n"
+                                    . "13:00 Mehmonxona restoranida tushlik.\n"
+                                    . "14:00 «Ichan-Qal’a» muzey-qo‘riqxonasi (YUNESKO jahon merosi) bo‘ylab ekskursiyalar:\n"
+                                    . "– «Muhammad Aminxon» madrasasi va «Kalta Minor» minorasi (XIX) – shaharning tashrif qog‘ozi,\n"
+                                    . "- «Ko‘hna Ark» saroyi (Xiva hukmdorlari qarorgohi), shu jumladan «Ko‘rinishxona» (Xiva xonlarining qabulxonasi, XVII);\n"
+                                    . "- «Muhammad Rahimxon Feruz» madrasasi (XIX) – 46 yil taxtda o‘tirgan Xiva hukmdori.\n"
+                                    . "- Mennonitlar muzeyi – jahonga mashhur xonanda Anna German ajdodlari bo‘lgan Xiva nemislari.\n"
+                                    . "- yog‘och o‘ymakorligi, qo‘lda gilam to‘qish, qo‘g‘irchoqboz ustaxonalari va boshqalarga tashrif.\n"
+                                    . "19:00 Tarixiy obidalarga qaragan «Mirzaboshi» / shunga o‘xshash milliy restoranda folklor konsertli kechki ovqat.\n"
+                                    . "20:30 Xivada tungi sayr – qal’aning tungi yoritilishi shahar obidalariga sehrli ko‘rinish bag‘ishlaydi.\n"
+                                    . "Xivada tunash.",
                             ],
                         ],
                     ],
                     [
                         'day' => 3,
-                        'time' => '10:00:00',
+                        'time' => null,
                         'image' => 'XT_content/festivals/Qovun-sayli/photo_2025-12-31_23-16-28.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Caravanserai Bazaar, Melon Tasting & Plov Masterclass (07.03.2027)',
-                                'description' => '07:00–10:00 Breakfast. 10:00 Visit 19th-century Caravanserai eastern bazaar (ceramics, souvenirs, national garments). 11:30 Tasting of world-famous Khorezm winter melons. 12:00 Lunch and Khiva diet plov cooking masterclass at Khiva Moon national house.',
+                                'title' => 'Khiva, 07.03.2027.',
+                                'description' => "07:00 – 10:00 Breakfast at the hotel.\n"
+                                    . "10:00 Visit to the 19th-century Caravanserai – a medieval eastern bazaar still operating for guests of Khiva (shopping for souvenirs, ceramics, national clothing, etc.),\n"
+                                    . "11:30 Tasting of world-famous Khorezm melon varieties (preserved from August until April of the following year).\n"
+                                    . "12:00 Lunch and masterclass on cooking Khiva diet plov at the national house Khiva Moon / similar.\n"
+                                    . "14:30 Continuation of the excursion:\n"
+                                    . "- Khorezm Silk Museum – hosting hands-on workshops: wind silk thread from a cocoon, weave on a loom, and even paint a silk scarf in batik (creating a unique souvenir).\n"
+                                    . "- Tash-Hovli complex (19th c.) – the harem of the Khiva rulers.\n"
+                                    . "- climb onto the wall of the Ichan-Kala fortress.\n"
+                                    . "19:00 Dinner at Ayvan restaurant inside the Ichan-Kala fortress.\n"
+                                    . "Optional evening walk.\n"
+                                    . "Overnight in Khiva.",
                             ],
                             'ru' => [
-                                'title' => 'Караван-сарай, дегустация дынь и мастер-класс плова (07.03.2027)',
-                                'description' => '07:00–10:00 Завтрак. 10:00 Посещение средневекового рынка «Каравансарай» (XIX в.) — сувениры, керамика, национальная одежда. 11:30 Дегустация знаменитых сортов Хорезмской дыни. 12:00 Обед и мастер-класс по приготовлению Хивинского диетического плова в национальном доме «Khiva Moon».',
+                                'title' => 'Хива, 07.03.2027г.',
+                                'description' => "07:00 – 10:00 Завтрак в гостинице.\n"
+                                    . "10:00 Посещение «Каравансарай» (XIX) – средневековый восточный рынок, который до сих пор работает для гостей Хивы (шопинг – сувениры, керамика, национальные одежды и др.),\n"
+                                    . "11:30 Дегустация всемирно известных сортов Хорезмской дыни (сохраняются с августа по апрелю следующего года).\n"
+                                    . "12:00 Обед и мастер класс по приготовлению Хивинского диетического плова в национальном доме «Khiva Moon» / похожие.\n"
+                                    . "14:30 Продолжение экскурсии:\n"
+                                    . "- Музей шёлка Хорезма – где проводят мастер классы: можете намотать нить из кокона, попробовать ткать на станке и даже покрасить шёлковый платок батиком (получается уникальный сувенир).\n"
+                                    . "- комплекс «Ташхаули» (XIX) – гарем Хивинских правителей.\n"
+                                    . "- подъем на стену крепости «Ичан Кала».\n"
+                                    . "19:00 Ужин в ресторане «Айван», на территории крепости «Ичан Кала».\n"
+                                    . "Ночная прогулка для желающих.\n"
+                                    . "Ночь в Хиве.",
                             ],
                             'uz' => [
-                                'title' => 'Karvonsaroy, qovun degustatsiyasi va palov master-klassi (07.03.2027)',
-                                'description' => '07:00–10:00 Nonushta. 10:00 XIX asr Karvonsaroy sharq bozoriga tashrif (kulolchilik, suvenirlar, milliy liboslar). 11:30 Mashhur Xorazm qishki qovunlari degustatsiyasi. 12:00 «Khiva Moon» milliy uyida tushlik va Xiva parhez palovi tayyorlash master-klassi.',
-                            ],
-                        ],
-                    ],
-                    [
-                        'day' => 3,
-                        'time' => '14:30:00',
-                        'image' => 'XT_content/khiva/Photos/khiva3.jpg',
-                        'translations' => [
-                            'en' => [
-                                'title' => 'Khorezm Silk Museum, Tash-Hovli Palace & Fortress Wall',
-                                'description' => '14:30 Khorezm Silk Museum workshops (cocoon reeling, loom weaving, batik scarf dyeing), 19th-century Tash-Hovli Palace (royal harem), and climbing the Ichan-Kala fortress wall. 19:00 Dinner at Ayvan restaurant inside Ichan-Kala. Overnight in Khiva.',
-                            ],
-                            'ru' => [
-                                'title' => 'Музей шёлка Хорезма, дворец Таш-Хаули и стена крепости',
-                                'description' => '14:30 Музей шёлка Хорезма (мастер-классы: намотка нити из кокона, ткачество, роспись батиком), комплекс Таш-Хаули (XIX в.) и подъем на крепостную стену Ичан-Калы. 19:00 Ужин в ресторане «Айван» внутри крепости. Ночь в Хиве.',
-                            ],
-                            'uz' => [
-                                'title' => 'Xorazm ipak muzeyi, Tosh-Hovli saroyi va qal’a devori',
-                                'description' => '14:30 Xorazm ipak muzeyida master-klasslar (pilladan ip yigirish, dastgohda to‘qish, batik bo‘yash), Tosh-Hovli saroyi (XIX asr) va Ichan-Qal’a devoriga chiqish. 19:00 Ichan-Qal’a ichidagi «Ayvon» restoranida kechki ovqat. Xivada tunash.',
+                                'title' => 'Xiva, 07.03.2027-y.',
+                                'description' => "07:00 – 10:00 Mehmonxonada nonushta.\n"
+                                    . "10:00 «Karvonsaroy»ga (XIX) tashrif – Xiva mehmonlari uchun hanuz faoliyat yuritayotgan o‘rta asr sharq bozori (xaridlar – suvenirlar, kulolchilik, milliy liboslar va boshqalar),\n"
+                                    . "11:30 Jahonga mashhur Xorazm qovun navlari degustatsiyasi (avgustdan kelasi yil apreligacha saqlanadi).\n"
+                                    . "12:00 «Khiva Moon» / shunga o‘xshash milliy uyda tushlik va Xiva parhez palovini tayyorlash master-klassi.\n"
+                                    . "14:30 Ekskursiya davomi:\n"
+                                    . "- Xorazm ipak muzeyi – master-klasslar o‘tkaziladigan maskan: pilladan ip o‘rash, dastgohda to‘qib ko‘rish va hatto batik usulida ipak ro‘mol bo‘yash mumkin (betakror esdalik sovg‘a bo‘ladi).\n"
+                                    . "- «Tosh-Hovli» majmuasi (XIX) – Xiva hukmdorlarining harami.\n"
+                                    . "- «Ichan-Qal’a» qal’a devoriga chiqish.\n"
+                                    . "19:00 «Ichan-Qal’a» qal’asi hududidagi «Ayvon» restoranida kechki ovqat.\n"
+                                    . "Xohlovchilar uchun tungi sayr.\n"
+                                    . "Xivada tunash.",
                             ],
                         ],
                     ],
                     [
                         'day' => 4,
-                        'time' => '10:30:00',
+                        'time' => null,
                         'image' => 'XT_content/khiva/Photos/khiva2.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Juma Mosque, Pahlavan Mahmud & Islam Khoja (08.03.2027)',
-                                'description' => '07:00–10:00 Breakfast. 10:30 Continued Ichan-Kala tour: 18th-century Juma Mosque, Pahlavan Mahmud Mausoleum (14th–19th c.), and Islam Khoja Madrasa & Minaret (19th–20th c.). 13:00 Lunch at Arkhi Terrasa restaurant with panoramic monument views.',
+                                'title' => 'Khiva – Urgench – Moscow, 08.03.2027.',
+                                'description' => "07:00 – 10:00 Breakfast at the hotel.\n"
+                                    . "10:30 Continuation of the excursion inside the Ichan-Kala fortress:\n"
+                                    . "- Juma Mosque (18th c.) – the religious center of the city.\n"
+                                    . "- Pahlavan Mahmud Mausoleum (14th–19th c.) – the great wrestler, poet, and philosopher,\n"
+                                    . "- Islam Khoja Madrasa and Minaret (19th–20th c.) – Prime Minister of Khiva who pioneered modern schools, hospitals, post and telegraph offices, etc.\n"
+                                    . "13:00 Lunch at Arkhi Terrasa national restaurant overlooking historical monuments.\n"
+                                    . "14:30 Excursions on the grounds of Nurullabay Palace (19th–20th c.) – the suburban residence of the Khiva rulers, built with the participation of masters from Russia.\n"
+                                    . "16:00 Transfer to Urgench Airport.\n"
+                                    . "19:00 Flight to Moscow.\n"
+                                    . "20:50 Arrival in Moscow.",
                             ],
                             'ru' => [
-                                'title' => 'Мечеть Джума, Пахлаван Махмуд и Ислам Ходжа (08.03.2027)',
-                                'description' => '07:00–10:00 Завтрак. 10:30 Продолжение экскурсии по Ичан-Кале: мечеть Джума (XVIII в.), мавзолей Пахлаван Махмуда (XIV–XIX вв.), медресе и минарет Ислам Ходжа (XIX–XX вв.). 13:00 Обед в ресторане «Архи Терраса» с панорамным видом.',
+                                'title' => 'Хива–Ургенч – Москва, 08.03.2027г.',
+                                'description' => "07:00 – 10:00 Завтрак в гостинице.\n"
+                                    . "10:30 Продолжение экскурсии на территории крепости «Ичан Кала»:\n"
+                                    . "- «Джума» мечеть (XVIII) – религиозный центр города.\n"
+                                    . "- мавзолей «Пахлаван Махмуд» (XIV-XIX) – великий борец, поэт и философ,\n"
+                                    . "- медресе и минарет «Ислам Ходжа» (XIX-XX) – Премьер министр Хивы, который впервые начал строит современные школы, больницы, почта-телеграф и др.\n"
+                                    . "13:00 Обед в национальном ресторане «Архи Терраса» с видом на исторические объекты.\n"
+                                    . "14:30 Экскурсии на территории дворца «Нуруллабай» (XIX - XX) – загородная резиденция правителей Хивы, в строительство которого участвовали мастера из России.\n"
+                                    . "16:00 Трансфер в аэропорт г. Ургенч.\n"
+                                    . "19:00 Вылет в Москву.\n"
+                                    . "20:50 Прилет в Москву.",
                             ],
                             'uz' => [
-                                'title' => 'Juma masjidi, Pahlavon Mahmud va Islom Xo‘ja (08.03.2027)',
-                                'description' => '07:00–10:00 Nonushta. 10:30 Ichan-Qal’a bo‘ylab davomiy ekskursiya: Juma masjidi (XVIII asr), Pahlavon Mahmud maqbarasi (XIV–XIX asrlar), Islom Xo‘ja madrasasi va minorasi (XIX–XX asrlar). 13:00 «Arxi Terrasa» restoranida tushlik.',
-                            ],
-                        ],
-                    ],
-                    [
-                        'day' => 4,
-                        'time' => '14:30:00',
-                        'image' => 'XT_content/khiva/Photos/khiva5.jpg',
-                        'translations' => [
-                            'en' => [
-                                'title' => 'Nurullabay Palace & Flight to Moscow',
-                                'description' => '14:30 Excursion to the 19th–20th century Nurullabay Palace (summer residence built with Russian masters). 16:00 Transfer to Urgench Airport. 19:00 Departure to Moscow (20:50 arrival).',
-                            ],
-                            'ru' => [
-                                'title' => 'Дворец Нуруллабай и вылет в Москву',
-                                'description' => '14:30 Экскурсия во дворец Нуруллабай (XIX–XX вв.) — загородная резиденция хивинских ханов. 16:00 Трансфер в аэропорт Ургенча. 19:00 Вылет в Москву (прилет в 20:50).',
-                            ],
-                            'uz' => [
-                                'title' => 'Nurullaboy saroyi va Moskvaga qaytish',
-                                'description' => '14:30 Xiva xonlarining shahar tashqarisidagi Nurullaboy saroyiga ekskursiya (XIX–XX asrlar). 16:00 Urganch aeroportiga transfer. 19:00 Moskvaga parvoz (20:50 da qo‘nish).',
+                                'title' => 'Xiva – Urganch – Moskva, 08.03.2027-y.',
+                                'description' => "07:00 – 10:00 Mehmonxonada nonushta.\n"
+                                    . "10:30 «Ichan-Qal’a» qal’asi hududida ekskursiya davomi:\n"
+                                    . "- «Juma» masjidi (XVIII) – shaharning diniy markazi.\n"
+                                    . "- «Pahlavon Mahmud» maqbarasi (XIV–XIX) – buyuk polvon, shoir va faylasuf,\n"
+                                    . "- «Islom Xo‘ja» madrasasi va minorasi (XIX–XX) – Xivada ilk bor zamonaviy maktablar, shifoxonalar, pochta-telegraf va boshqalarni qurdirgan bosh vazir.\n"
+                                    . "13:00 Tarixiy obidalarga qaragan «Arxi Terrasa» milliy restoranida tushlik.\n"
+                                    . "14:30 «Nurullaboy» saroyi (XIX–XX) hududida ekskursiya – rossiyalik ustalar ham ishtirok etib qurgan Xiva hukmdorlarining shahar tashqarisidagi qarorgohi.\n"
+                                    . "16:00 Urganch aeroportiga transfer.\n"
+                                    . "19:00 Moskvaga parvoz.\n"
+                                    . "20:50 Moskvaga qo‘nish.",
                             ],
                         ],
                     ],
@@ -602,6 +799,8 @@ class TourSeeder extends Seeder
             ],
             [
                 'slug' => 'navruz-eastern-fairytale',
+                'status' => 'active',
+                'sort_order' => 1,
                 'category' => 'premium',
                 'cost' => 670,
                 'max_group_size' => 10,
@@ -623,371 +822,469 @@ class TourSeeder extends Seeder
                 ],
                 'translations' => [
                     'en' => [
-                        'title' => 'Eastern New Year Fairytale (Navruz Holiday Tour)',
-                        'route' => 'Moscow – Urgench – Khiva – Bukhara – Samarkand – Moscow',
-                        'custom_transport' => 'Plane, high-speed train, air-conditioned minibus',
-                        'duration' => 7,
-                        'description' => 'Celebrate Navruz ("New Day", March 19–25, 2027) across Khiva, Bukhara, and Samarkand: join joyful spring rituals, overnight Sumalak cooking, folklore concerts, culinary masterclasses, and high-speed rail journeys along the Great Silk Road.',
+                        'title' => 'Eastern New Year Fairytale (Tour to Uzbekistan for Navruz Holidays)',
+                        'route' => 'Moscow – Urgench – Khiva – Bukhara – Samarkand – Moscow.',
+                        'custom_transport' => 'plane, high-speed train, air-conditioned minibus.',
+                        'duration' => '7 days / 6 nights.',
+                        'description' => "\"Navruz\" means \"new day\", celebrated on March 19–22 and considered the beginning of the new year. For Uzbeks, it is something far greater than an ordinary holiday. The merrier and more joyful \"Navruz\" passes, the more generous nature will be to people. Therefore, ritual Navruz songs pour forth on this day, people dance and celebrate, rejoice at the arrival of spring, exchange gifts, and help orphans and those in need.\n"
+                            . "During the tour you will get acquainted with historical cities, ancient traditions, and the culinary diversity of the Great Silk Road.",
                         'pricing_tiers' => [
                             ['group_size' => '6 people', 'price_per_person' => 750],
                             ['group_size' => '8 people', 'price_per_person' => 710],
                             ['group_size' => '10 people', 'price_per_person' => 670],
                         ],
                         'included' => [
-                            'Double hotel accommodation (6 nights) with breakfast',
-                            'All airport/station transfers and excursion transfers in a comfortable air-conditioned minibus',
-                            'High-speed train tickets along the Khiva – Bukhara – Samarkand route',
-                            'Local guide services in each city (6 days)',
-                            'Entrance tickets to museums and historical attractions',
-                            'Khorezm melon tasting in Khiva',
-                            'Meals: 2 lunches (including Shivit Oshi and Samarkand Plov masterclasses) and 1 festive dinner in Khiva',
-                            'Folklore concert and traditional preparation of Sumalak — the signature Navruz dish',
+                            'Double hotel accommodation, 6 nights, with breakfast;',
+                            'All airport/station transfers as well as excursion transfers in a comfortable minibus;',
+                            'High-speed train tickets along the Khiva – Bukhara – Samarkand route;',
+                            'Local guide services in each city, 6 days;',
+                            'Entrance tickets to museums and attractions;',
+                            'Melon tasting in Khiva;',
+                            'Meals, 2 lunches (including masterclasses) and 1 festive dinner in Khiva;',
+                            'Folklore concert and preparation of «Sumalak» - the signature dish of the «Navruz» holiday.',
                         ],
                         'not_included' => [
-                            'Airfare',
-                            'Lunches and dinners not specified in the included program',
-                            'Optional add-on: Khorezm Silk Museum & batik scarf masterclass ($5/person)',
-                            'Optional add-on: 1.5 kg Samarkand bread baking masterclass ($7/person)',
-                            'Optional add-on: Nodir Devonbegi folklore dinner & fashion show in Bukhara ($25/person)',
-                            'Optional add-on: El Merosi Historical Costume Theatre ($20/person) & Khovrenko Winery wine tasting ($30/person) in Samarkand',
+                            'Airfare;',
+                            'Lunches and dinners that are not included in the price.',
+                        ],
+                        'optional_addons' => [
+                            'visit to the Khorezm Silk Museum – where masterclasses are held: you can wind thread from a cocoon, try weaving on a loom and even dye a silk scarf in batik (making a unique souvenir) – $5 / 1 person;',
+                            'masterclasses on baking 1.5 kg Samarkand flatbreads (each) – $7 / 1 person;',
+                            'visit to the El Merosi Historical Costume Theatre in Samarkand – $20 / 1 person;',
+                            'Wine tasting at the Khovrenko Winery in Samarkand – $30 / 1 person;',
                         ],
                     ],
                     'ru' => [
-                        'title' => 'Восточная Новогодняя сказка (Тур на Навруз)',
-                        'route' => 'Москва – Ургенч – Хива – Бухара – Самарканд – Москва',
-                        'custom_transport' => 'Самолет, скоростной поезд, микроавтобус с кондиционером',
-                        'duration' => 7,
-                        'description' => '«Навруз» означает «новый день» и празднуется 19–25 марта 2027 г. как начало весны и нового года. Погрузитесь в обрядовые песни, ночное приготовление «Сумаляка», древнюю архитектуру и гастрономию Хивы, Бухары и Самарканда.',
+                        'title' => 'Восточная Новогодняя сказка (Тур в Узбекистан на праздники «Навруз»)',
+                        'route' => 'Москва – Ургенч – Хива – Бухара – Самарканд – Москва.',
+                        'custom_transport' => 'самолет, скоростной поезд, микроавтобус с кондиционером.',
+                        'duration' => '7 дней / 6 ночей.',
+                        'description' => "«Навруз» обозначает «новый день», отмечается 19 - 22 марта и считается началом нового года. Для узбеков - это что-то больше, нежели просто праздник. Чем веселее и радостнее «Навруз» пройдет, тем щедрее будет к людям природа. Поэтому льются в этот день обрядовые песни Навруза, танцуют и веселятся люди, радуются приходу весны, дарят друг другу подарки, помогают сиротам и неимущим.\n"
+                            . "В период тура будете ознакомиться историческими городами, древними традициями и разнообразием кулинарии Великого Шелкового Пути.",
                         'pricing_tiers' => [
                             ['group_size' => '6 чел', 'price_per_person' => 750],
                             ['group_size' => '8 чел', 'price_per_person' => 710],
                             ['group_size' => '10 чел', 'price_per_person' => 670],
                         ],
                         'included' => [
-                            'Двухместное размещение в гостиницах (6 ночей) с завтраком',
-                            'Все встречи и проводы, а также трансферы во время экскурсий на комфортабельном микроавтобусе',
-                            'Ж/д билеты на скоростной поезд по маршруту Хива – Бухара – Самарканд',
-                            'Услуги локального гида в каждом городе (6 дней)',
-                            'Входные билеты в музеи и достопримечательности',
-                            'Дегустация дыни в Хиве',
-                            'Питание: 2 обеда (включая мастер-классы «Шивит оши» и «Самаркандский плов») и 1 праздничный ужин в Хиве',
-                            'Фольклорный концерт и приготовление «Сумаляк» — главного блюда праздника Навруз',
+                            'Двухместное размещение в гостинице, 6 ночей, с завтраком;',
+                            'Все встречи и проводы, а также трансферы во время экскурсий на комфортабельном микроавтобусе;',
+                            'ж/д билеты на скоростной поезд по маршруту тура Хива – Бухара - Самарканд;',
+                            'Услуги локального гида в каждом городе, 6 дней;',
+                            'Входные билеты в музеи и достопримечательности;',
+                            'Дегустация дыни в Хиве;',
+                            'Питание, 2 обеда (включая мастер классы) и 1 праздничный ужин в Хиве;',
+                            'Фольклорный концерт и приготовление «Сумалак» - главное блюда праздника «Навруз».',
                         ],
                         'not_included' => [
-                            'Авиабилеты',
-                            'Обеды и ужины, не включенные в стоимость программы',
-                            'Дополнительно по желанию: Музей шёлка Хорезма и батик (5 $ / чел)',
-                            'Дополнительно по желанию: мастер-класс Самаркандских лепешек 1,5 кг (7 $ / чел)',
-                            'Дополнительно по желанию: ужин и Fashion show в медресе Нодир Диванбеги в Бухаре (25 $ / чел)',
-                            'Дополнительно по желанию: театр костюма «Эл Мероси» (20 $ / чел) и дегустация вин на заводе им. Ховренко (30 $ / чел)',
+                            'Авиабилеты;',
+                            'Обеды и ужины, которые не включены в стоимость.',
+                        ],
+                        'optional_addons' => [
+                            'посещение Музея шёлка Хорезма – где проводят мастер классы: можете намотать нить из кокона, попробовать ткать на станке и даже покрасить шёлковый платок батиком (получается уникальный сувенир) – 5 $ / 1 чел;',
+                            'мастер классы по приготовлению Самаркандских лепешек с весом 1,5 кг (каждый) – 7 $ / 1 чел;',
+                            'посещение театра исторического костюма «Эл Мероси» в Самарканде – 20 $ / 1 чел;',
+                            'Дегустация вина в заводе им. «Ховренко» в Самарканде -  30 $ / 1 чел;',
                         ],
                     ],
                     'uz' => [
-                        'title' => 'Sharqona Yangi yil ertagi (Navro‘z bayrami turi)',
-                        'route' => 'Moskva – Urganch – Xiva – Buxoro – Samarqand – Moskva',
-                        'custom_transport' => 'Samolyot, tezyurar poyezd, konditsionerli mikroavtobus',
-                        'duration' => 7,
-                        'description' => '19–25-mart 2027-yilda Xiva, Buxoro va Samarqand bo‘ylab Navro‘z («yangi kun») bayramini nishonlang: sumalak sayli, folklor konsertlari, gastronomik master-klasslar va Buyuk Ipak yo‘lining durdona shaharlari.',
+                        'title' => 'Sharqona Yangi yil ertagi («Navro‘z» bayrami kunlari O‘zbekistonga tur)',
+                        'route' => 'Moskva – Urganch – Xiva – Buxoro – Samarqand – Moskva.',
+                        'custom_transport' => 'samolyot, tezyurar poyezd, konditsionerli mikroavtobus.',
+                        'duration' => '7 kun / 6 kecha.',
+                        'description' => "«Navro‘z» «yangi kun» ma’nosini anglatadi, 19–22-mart kunlari nishonlanadi va yangi yilning boshlanishi hisoblanadi. O‘zbeklar uchun bu oddiy bayramdan ko‘ra ko‘proq ma’noga ega. «Navro‘z» qanchalik shodiyona va quvnoq o‘tsa, tabiat ham insonlarga shunchalik saxiy bo‘ladi. Shu bois bu kunda Navro‘z marosim qo‘shiqlari yangraydi, odamlar raqsga tushib xursandchilik qiladi, bahor kelishini nishonlaydi, bir-biriga sovg‘alar ulashadi hamda yetim va muhtojlarga yordam beradi.\n"
+                            . "Tur davomida Buyuk Ipak yo‘lining tarixiy shaharlari, qadimiy an’analari va oshxonasining xilma-xilligi bilan tanishasiz.",
                         'pricing_tiers' => [
                             ['group_size' => '6 kishi', 'price_per_person' => 750],
                             ['group_size' => '8 kishi', 'price_per_person' => 710],
                             ['group_size' => '10 kishi', 'price_per_person' => 670],
                         ],
                         'included' => [
-                            'Mehmonxonalarda ikki kishilik joylashish (6 kecha), nonushta bilan',
-                            'Aeroport va vokzalda kutib olish/kuzatish hamda qulay konditsionerli mikroavtobusda barcha transferlar',
-                            'Xiva – Buxoro – Samarqand yo‘nalishi bo‘yicha tezyurar poyezd chiptalari',
-                            'Har bir shaharda mahalliy gid xizmatlari (6 kun)',
-                            'Muzeylar va tarixiy obidalarga kirish chiptalari',
-                            'Xivada Xorazm qovunlari degustatsiyasi',
-                            'Ovqatlanish: 2 ta tushlik («Shivit oshi» va «Samarqand palovi» master-klasslari bilan) va Xivada 1 ta bayram kechki ovqati',
-                            'Folklor konserti va Navro‘zning bosh taomi — Sumalak tayyorlash marosimi',
+                            'Mehmonxonada ikki kishilik joylashish, 6 kecha, nonushta bilan;',
+                            'Barcha kutib olish va kuzatishlar hamda ekskursiyalar davomida qulay mikroavtobusda transferlar;',
+                            'Xiva – Buxoro – Samarqand yo‘nalishi bo‘yicha tezyurar poyezd temir yo‘l chiptalari;',
+                            'Har bir shaharda mahalliy gid xizmatlari, 6 kun;',
+                            'Muzeylar va diqqatga sazovor joylarga kirish chiptalari;',
+                            'Xivada qovun degustatsiyasi;',
+                            'Ovqatlanish, 2 ta tushlik (master-klasslar bilan) va Xivada 1 ta bayramona kechki ovqat;',
+                            'Folklor konserti va «Navro‘z» bayramining bosh taomi «Sumalak» tayyorlash.',
                         ],
                         'not_included' => [
-                            'Aviachiptalar',
-                            'Dastur narxiga kiritilmagan tushlik va kechki ovqatlar',
-                            'Qo‘shimcha xizmat: Xorazm ipak muzeyi va batik master-klassi (kishiga $5)',
-                            'Qo‘shimcha xizmat: 1,5 kg Samarqand noni yopish master-klassi (kishiga $7)',
-                            'Qo‘shimcha xizmat: Buxoroda Nodir Devonbegi madrasasida kechki ovqat va moda namoyishi (kishiga $25)',
-                            'Qo‘shimcha xizmat: Samarqandda «El Merosi» teatri (kishiga $20) va Xovrenko zavodida vino degustatsiyasi (kishiga $30)',
+                            'Aviachiptalar;',
+                            'Narxga kiritilmagan tushlik va kechki ovqatlar.',
+                        ],
+                        'optional_addons' => [
+                            'Xorazm ipak muzeyiga tashrif – master-klasslar o‘tkaziladi: pilladan ip o‘rash, dastgohda to‘qish va batik usulida ipak ro‘mol bo‘yash (betakror esdalik sovg‘a bo‘ladi) – 5 $ / 1 kishi;',
+                            'har biri 1,5 kg vazndagi Samarqand nonlarini yopish bo‘yicha master-klasslar – 7 $ / 1 kishi;',
+                            'Samarqanddagi «El Merosi» tarixiy liboslar teatriga tashrif – 20 $ / 1 kishi;',
+                            'Samarqanddagi «Xovrenko» nomidagi zavodda vino degustatsiyasi – 30 $ / 1 kishi;',
                         ],
                     ],
                 ],
                 'schedules' => [
                     [
                         'day' => 1,
-                        'time' => '22:20:00',
+                        'time' => null,
                         'image' => 'XT_content/transports/domestic_flight.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Night Flight from Moscow (19.03.2027)',
-                                'description' => '22:20 Night flight departure from Moscow (Vnukovo) via Uzbekistan Airways to Urgench.',
+                                'title' => 'Moscow, 19.03.2027,',
+                                'description' => '22:20 Overnight flight departure from Moscow, Vnukovo, Uzbekistan Airways.',
                             ],
                             'ru' => [
-                                'title' => 'Ночной вылет из Москвы (19.03.2027)',
-                                'description' => '22:20 Ночной вылет из Москвы (Внуково), Авиалинии Узбекистана, рейс в Ургенч.',
+                                'title' => 'Москва, 19.03.2027г.,',
+                                'description' => '22:20 Ночной вылет из Москвы, Внуково, Авиалинии Узбекистана.',
                             ],
                             'uz' => [
-                                'title' => 'Moskvadan tungi parvoz (19.03.2027)',
-                                'description' => '22:20 O‘zbekiston Havo Yo‘llari reysi bilan Moskva (Vnukovo)dan Urganchga uchish.',
+                                'title' => 'Moskva, 19.03.2027-y.,',
+                                'description' => '22:20 Moskva, Vnukovodan O‘zbekiston Havo Yo‘llari tungi reysi bilan uchish.',
                             ],
                         ],
                     ],
                     [
                         'day' => 2,
-                        'time' => '14:10:00',
+                        'time' => null,
                         'image' => 'XT_content/khiva/Photos/khiva_main.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Khiva Arrival, Ichan-Kala & Navruz Sumalak Celebration (20.03.2027)',
-                                'description' => '03:55 Arrival in Urgench & check-in at Asia Khiva Hotel. Morning rest & breakfast. 14:10 Ichan-Kala tour (Muhammad Amin Khan Madrasa, Kalta Minor, Kunya-Ark & Kurinish-Khana, Feruz Madrasa, Mennonite Museum, craft workshops). 18:00 Navruz festivities, folklore concerts & overnight Sumalak cooking. 19:30 Festive dinner at Mirzaboshi & night walk.',
+                                'title' => 'Urgench - Khiva, 20.03.2027.',
+                                'description' => "03:55 Arrival in Urgench.\n"
+                                    . "Airport meet-and-greet with a signboard reading «____________», transfer and check-in at Asia Khiva Hotel / similar, 30 min.\n"
+                                    . "07:00 – 10:00 Breakfast at the hotel.\n"
+                                    . "Free time, rest at the hotel.\n"
+                                    . "13:00 Lunch, on your own.\n"
+                                    . "14:00 Meeting with the guide in the lobby.\n"
+                                    . "14:10 Excursions in the Ichan-Kala Museum-Reserve (UNESCO World Heritage Site):\n"
+                                    . "– Muhammad Amin Khan Madrasa and Kalta Minor Minaret (19th c.) – the calling card of the city,\n"
+                                    . "- Kunya-Ark Palace (residence of Khiva rulers), including Kurinish-Khana (reception hall of the Khiva khans, 17th c.);\n"
+                                    . "- Muhammad Rahimkhan Feruz Madrasa (19th c.) – ruler of Khiva who sat on the throne for 46 years.\n"
+                                    . "- Mennonite Museum – Khiva Germans, from whom the world-famous singer Anna German originates.\n"
+                                    . "- visits to woodcarving, handwoven carpet, puppetry workshops, and more.\n"
+                                    . "18:00 Participation in Navruz holiday festivities – folklore concerts and cooking the signature holiday dish «Sumalak» (simmered all night in a kazan).\n"
+                                    . "19:30 Festive dinner at the national restaurant Mirzaboshi / similar.\n"
+                                    . "Night walk in Khiva – night illumination gives the city's historic sites a magical look.\n"
+                                    . "Overnight in Khiva.",
                             ],
                             'ru' => [
-                                'title' => 'Хива: Ичан-Кала, праздник Навруз и Сумаляк (20.03.2027)',
-                                'description' => '03:55 Прилет в Ургенч и размещение в гостинице «Азия Хива», завтрак и отдых. 14:10 Экскурсия по Ичан-Кале (Кальта-Минор, Куня-Арк, медресе Феруза, музей меннонитов, мастерские). 18:00 Праздник Навруз — фольклорные концерты и приготовление «Сумаляка». 19:30 Праздничный ужин в «Мирзабоши» и ночная прогулка.',
+                                'title' => 'Ургенч- Хива, 20.03.2027г.',
+                                'description' => "03:55 Прилет в г. Ургенч.\n"
+                                    . "Встреча в аэропорту с табличкой с надписью «____________», трансфер и размещение в гостинице «Азия Хива», / похожие, 30 мин.\n"
+                                    . "07:00 – 10:00 Завтрак в гостинице.\n"
+                                    . "Свободное время, отдых в гостинице.\n"
+                                    . "13:00 Обед, свободное.\n"
+                                    . "14:00 Встреча с гидом в лобби.\n"
+                                    . "14:10 Экскурсии в музее заповеднике «Ичан Кала» (признан ЮНЕСКО как всемирное наследие):\n"
+                                    . "– медресе «Мухаммед Амин Хана» и минарет «Калта минор» (XIX) – визитная карточка города,\n"
+                                    . "- дворец «Куня Арк» (резиденция правителей Хивы), включая «Куриниш хана» (приемная Хивинских ханов, XVII);\n"
+                                    . "- медресе «Мухаммад Рахимхана Феруз» (XIX) – правитель Хивы который 46 лет был на троне.\n"
+                                    . "- музей меннонитов – Хивинские немцы, из которых родом всемирно известная певица Анна Герман.\n"
+                                    . "- посещение мастерские резьбы по дереву, изготовлению ковров вручную, мастера кукловода и др.\n"
+                                    . "18:00 Участие в мероприятиях праздника Навруз – фольклорные концерты и приготовления главного блюда праздника «Сумалак» (приготовится весь ночь на казане).\n"
+                                    . "19:30 Праздничный ужин в национальном ресторане «Мирзабоши» / похожие.\n"
+                                    . "Ночная прогулка в Хиве – ночная подсветка придает магический вид историческим объектам города.\n"
+                                    . "Ночь в Хиве.",
                             ],
                             'uz' => [
-                                'title' => 'Xiva: Ichan-Qal’a, Navro‘z sayli va Sumalak (20.03.2027)',
-                                'description' => '03:55 Urganchga qo‘nish, «Asia Khiva» mehmonxonasiga joylashish va dam olish. 14:10 Ichan-Qal’a bo‘ylab ekskursiya (Kalta Minor, Ko‘hna Ark, Feruz madrasasi, Mennonitlar muzeyi, ustaxonalar). 18:00 Navro‘z bayrami, folklor konsertlari va Sumalak pishirish marosimi. 19:30 «Mirzaboshi»da bayramona kechki ovqat va tungi sayr.',
+                                'title' => 'Urganch - Xiva, 20.03.2027-y.',
+                                'description' => "03:55 Urganch shahriga qo‘nish.\n"
+                                    . "Aeroportda «____________» yozuvli taxtacha bilan kutib olish, «Asia Khiva» / shunga o‘xshash mehmonxonaga transfer va joylashish, 30 daq.\n"
+                                    . "07:00 – 10:00 Mehmonxonada nonushta.\n"
+                                    . "Bo‘sh vaqt, mehmonxonada dam olish.\n"
+                                    . "13:00 Tushlik, erkin.\n"
+                                    . "14:00 Mehmonxona foyesida gid bilan uchrashuv.\n"
+                                    . "14:10 «Ichan-Qal’a» muzey-qo‘riqxonasi (YUNESKO jahon merosi) bo‘ylab ekskursiyalar:\n"
+                                    . "– «Muhammad Aminxon» madrasasi va «Kalta Minor» minorasi (XIX) – shaharning tashrif qog‘ozi,\n"
+                                    . "- «Ko‘hna Ark» saroyi (Xiva hukmdorlari qarorgohi), shu jumladan «Ko‘rinishxona» (Xiva xonlarining qabulxonasi, XVII);\n"
+                                    . "- «Muhammad Rahimxon Feruz» madrasasi (XIX) – 46 yil taxtda o‘tirgan Xiva hukmdori.\n"
+                                    . "- Mennonitlar muzeyi – jahonga mashhur xonanda Anna German ajdodlari bo‘lgan Xiva nemislari.\n"
+                                    . "- yog‘och o‘ymakorligi, qo‘lda gilam to‘qish, qo‘g‘irchoqboz ustaxonalari va boshqalarga tashrif.\n"
+                                    . "18:00 Navro‘z bayrami tadbirlarida ishtirok etish – folklor konsertlari va bayramning bosh taomi «Sumalak» tayyorlash (tun bo‘yi qozonda pishiriladi).\n"
+                                    . "19:30 «Mirzaboshi» / shunga o‘xshash milliy restoranda bayramona kechki ovqat.\n"
+                                    . "Xivada tungi sayr – tungi chiroqlar shahar obidalariga sehrli ko‘rinish beradi.\n"
+                                    . "Xivada tunash.",
                             ],
                         ],
                     ],
                     [
                         'day' => 3,
-                        'time' => '10:30:00',
+                        'time' => null,
                         'image' => 'XT_content/national-dishes/xorazm_shivit_osh.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Khiva Heritage, Shivit Oshi Masterclass & Melon Tasting (21.03.2027)',
-                                'description' => '10:30 Juma Mosque, Pahlavan Mahmud Mausoleum, Islam Khoja Madrasa & Minaret. 12:00 Lunch and royal Shivit Oshi cooking masterclass at Khiva Moon. 14:30 Tash-Hovli Palace harem & 19th-century Caravanserai shopping. 18:00 Khorezm melon tasting.',
+                                'title' => 'Khiva, 21.03.2027,',
+                                'description' => "07:00 – 10:00 Breakfast at the hotel.\n"
+                                    . "10:30 Continuation of the excursion in the Ichan-Kala Museum-Reserve:\n"
+                                    . "- Juma Mosque (18th c.) – the religious center of the city.\n"
+                                    . "- Pahlavan Mahmud Mausoleum (14th–19th c.) – the great wrestler, poet, and philosopher,\n"
+                                    . "- Islam Khoja Madrasa and Minaret (19th–20th c.) – Prime Minister of Khiva who pioneered modern schools, hospitals, post and telegraph offices, etc.\n"
+                                    . "12:00 Lunch and masterclass on preparing «Shivit Oshi» (Khan's dish formerly prepared exclusively for the rulers of Khiva) at the national house Khiva Moon / similar.\n"
+                                    . "14:30 Continuation of the excursion:\n"
+                                    . "- Tash-Hovli complex (19th c.) – the harem of the Khiva rulers.\n"
+                                    . "- Caravanserai (19th c.) for shopping – a medieval eastern bazaar still operating for guests of Khiva.\n"
+                                    . "Free time.\n"
+                                    . "18:00 Tasting of world-famous Khorezm melon varieties (stored from August until April of the following year).\n"
+                                    . "____ Dinner, on your own.\n"
+                                    . "Overnight in Khiva.",
                             ],
                             'ru' => [
-                                'title' => 'Хива: Шивит оши, Таш-Хаули и дегустация дынь (21.03.2027)',
-                                'description' => '10:30 Мечеть Джума, мавзолей Пахлаван Махмуда, медресе и минарет Ислам Ходжа. 12:00 Обед и мастер-класс по приготовлению ханского блюда «Шивит оши» в «Khiva Moon». 14:30 Дворец Таш-Хаули и рынок Каравансарай. 18:00 Дегустация Хорезмской дыни.',
+                                'title' => 'Хива, 21.03.2027г.,',
+                                'description' => "07:00 – 10:00 Завтрак в гостинице.\n"
+                                    . "10:30 Продолжение экскурсии в музее заповеднике «Ичан Кала»:\n"
+                                    . "- «Джума» мечеть (XVIII) – религиозный центр города.\n"
+                                    . "- мавзолей «Пахлаван Махмуд» (XIV-XIX) – великий борец, поэт и философ,\n"
+                                    . "- медресе и минарет «Ислам Ходжа» (XIX-XX) – Премьер министр Хивы, который впервые начал строит современные школы, больницы, почта-телеграф и др.\n"
+                                    . "12:00 Обед и мастер класс по приготовлению «Шивит оши» (Ханское блюда, которого раньше приготовили только правителям Хивы) в национальном доме «Khiva Moon» / похожие.\n"
+                                    . "14:30 Продолжение экскурсии:\n"
+                                    . "- комплекс «Ташхаули» (XIX) – гарем Хивинских правителей.\n"
+                                    . "- «Каравансарай» (XIX) для шопинга – средневековый восточный рынок, который до сих пор работает для гостей Хивы.\n"
+                                    . "Свободное время.\n"
+                                    . "18:00 Дегустация всемирно известных сортов Хорезмской дыни (хранятся с августа по апрелю следующего года).\n"
+                                    . "____ Ужин, свободное.\n"
+                                    . "Ночь в Хиве.",
                             ],
                             'uz' => [
-                                'title' => 'Xiva: Shivit oshi master-klassi va qovun sayli (21.03.2027)',
-                                'description' => '10:30 Juma masjidi, Pahlavon Mahmud maqbarasi, Islom Xo‘ja majmuasi. 12:00 «Khiva Moon» milliy uyida tushlik va xonlar taomi «Shivit oshi» master-klassi. 14:30 Tosh-Hovli saroyi va Karvonsaroy bozori. 18:00 Xorazm qovunlari degustatsiyasi.',
+                                'title' => 'Xiva, 21.03.2027-y.,',
+                                'description' => "07:00 – 10:00 Mehmonxonada nonushta.\n"
+                                    . "10:30 «Ichan-Qal’a» muzey-qo‘riqxonasida ekskursiya davomi:\n"
+                                    . "- «Juma» masjidi (XVIII) – shaharning diniy markazi.\n"
+                                    . "- «Pahlavon Mahmud» maqbarasi (XIV–XIX) – buyuk polvon, shoir va faylasuf,\n"
+                                    . "- «Islom Xo‘ja» madrasasi va minorasi (XIX–XX) – Xivada ilk bor zamonaviy maktablar, shifoxonalar, pochta-telegraf va boshqalarni qurdirgan bosh vazir.\n"
+                                    . "12:00 «Khiva Moon» / shunga o‘xshash milliy uyda tushlik va «Shivit oshi» (ilgari faqat Xiva hukmdorlari uchun tayyorlangan xonlar taomi) tayyorlash master-klassi.\n"
+                                    . "14:30 Ekskursiya davomi:\n"
+                                    . "- «Tosh-Hovli» majmuasi (XIX) – Xiva hukmdorlarining harami.\n"
+                                    . "- Xaridlar uchun «Karvonsaroy» (XIX) – Xiva mehmonlari uchun hanuz ishlayotgan o‘rta asr sharq bozori.\n"
+                                    . "Bo‘sh vaqt.\n"
+                                    . "18:00 Jahonga mashhur Xorazm qovun navlari degustatsiyasi (avgustdan kelasi yil apreligacha saqlanadi).\n"
+                                    . "____ Kechki ovqat, erkin.\n"
+                                    . "Xivada tunash.",
                             ],
                         ],
                     ],
                     [
                         'day' => 4,
-                        'time' => '07:10:00',
+                        'time' => null,
                         'image' => 'XT_content/bukhara/photos/bukhara1.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Train to Bukhara & Old City Ensemble (22.03.2027)',
-                                'description' => '07:10 High-speed train from Khiva to Bukhara (arrives 10:38), check-in at Shahriston Hotel. 15:00 Bukhara walking tour: Poi-Kalyan minaret & mosque, Mir-i-Arab, Ulugh Beg & Abdulaziz Khan madrasas, 16th-c. trading domes, Magoki Attori Mosque, puppet workshop, Lyabi-Hauz & Khoja Nasreddin. 19:00 Optional Nodir Devonbegi folklore dinner & fashion show ($25/person).',
+                                'title' => 'Khiva - Bukhara, 22.03.2027,',
+                                'description' => "06:00 Breakfast at the hotel or takeaway lunch boxes.\n"
+                                    . "06:30 Transfer to Khiva railway station, 15 min.\n"
+                                    . "07:10 Departure to Bukhara by high-speed train.\n"
+                                    . "10:38 Arrival in Bukhara. Meet-and-greet and transfer to the hotel, 30–40 min. Luggage dropped at hotel reception (early check-in upon arrival subject to room availability).\n"
+                                    . "12:00 Lunch, on your own.\n"
+                                    . "14:00 Check-in at Shahriston Hotel / similar.\n"
+                                    . "15:00 Excursions in Bukhara:\n"
+                                    . "- Poi-Kalyan Complex – including Kalyan Minaret and Mosque (12th–15th c.),\n"
+                                    . "- Mir-i-Arab Madrasa (16th c.) – an active Islamic university,\n"
+                                    . "- Mirzo Ulugh Beg (15th c.) and Abdulaziz Khan (18th c.) Madrasas,\n"
+                                    . "- 16th-century trading domes,\n"
+                                    . "- Magoki Attori Mosque (12th c.) – one of the oldest mosques in the city.\n"
+                                    . "- visit to the workshop of Bukhara's world-famous puppet master,\n"
+                                    . "- Lyabi-Hauz Ensemble (16th–17th c.) – central part of the old city around a historic water basin,\n"
+                                    . "- Monument to Khoja Nasreddin.\n"
+                                    . "19:00 Dinner at Nodir Devonbegi Madrasa with folklore concert and Fashion show (extra fee $25 / 1 person).\n"
+                                    . "Evening walk (optional).\n"
+                                    . "Overnight in Bukhara.",
                             ],
                             'ru' => [
-                                'title' => 'Переезд в Бухару и Старый город (22.03.2027)',
-                                'description' => '07:10 Скоростной поезд Хива – Бухара (прибытие 10:38), размещение в гостинице «Шахристон». 15:00 Экскурсия: Пойи-Калон, медресе Мир Араб, Улугбека и Абдулазизхана, торговые купола XVI в., мечеть Магоки Аттори, мастерская кукловода, Ляби-Хауз и Ходжа Насреддин. 19:00 По желанию ужин и Fashion show в медресе Нодир Диванбеги (25 $).',
+                                'title' => 'Хива - Бухара, 22.03.2027г.,',
+                                'description' => "06:00 Завтрак в гостинице или собой в ланч боксах.\n"
+                                    . "06:30 Трансфер в ж/д вокзал г. Хива, 15 мин.\n"
+                                    . "07:10 Отправление в Бухару на скоростном поезде.\n"
+                                    . "10:38 Прибитые в Бухару. Встреча и трансфер в гостиницу, 30 – 40 мин. Багаж сдаем в ресепшен гостиницы (размещение по прибытию по факту, если будут свободные номера).\n"
+                                    . "12:00 Обед, свободное.\n"
+                                    . "14:00 Размещение в гостинице «Шахристон» / похожие.\n"
+                                    . "15:00 Экскурсии в Бухаре:\n"
+                                    . "- комплекс «Пойи Калон» -  включающий минарет и мечеть «Калон» (XII-XV),\n"
+                                    . "- медресе «Мир Араб» (XVI) – действующий религиозный ВУЗ,\n"
+                                    . "- медресе «Мирзо Улугбек» (XV) и «Абдулазизхана» (XVIII),\n"
+                                    . "- торговые купола XVI века,\n"
+                                    . "- мечеть «Магоки Аттори» (XII) – один из древнейших мечетей города.\n"
+                                    . "- посещение мастерской всемирно известного кукловода Бухары,\n"
+                                    . "- ансамбль «Ляби Хауз» (XVI- XVII) – центральный часть старого города вокруг искусственного водоема,\n"
+                                    . "- памятник «Ходжа Насреддина».\n"
+                                    . "19:00 Ужин в медресе «Нодир Диванбеги» с фольклорным концертом и Fashion show (с доплатой 25 $ / 1 чел.).\n"
+                                    . "Ночная прогулка (для желающих).\n"
+                                    . "Ночь в Бухаре.",
                             ],
                             'uz' => [
-                                'title' => 'Buxoroga poyezd safari va Eski shahar (22.03.2027)',
-                                'description' => '07:10 Xivadan Buxoroga tezyurar poyezd (10:38 yetib kelish), «Shahriston» mehmonxonasiga joylashish. 15:00 Poy-Kalon, Mir Arab, Ulug‘bek va Abdulazizxon madrasalari, XVI asr savdo toqlari, Mag‘oki Attoriy, qo‘g‘irchoq ustaxonasi, Labi Hovuz va Xo‘ja Nasriddin. 19:00 Ixtiyoriy Nodir Devonbegi kechki ovqati ($25).',
+                                'title' => 'Xiva – Buxoro, 22.03.2027-y.,',
+                                'description' => "06:00 Mehmonxonada nonushta yoki o‘zingiz bilan lanch-bokslar.\n"
+                                    . "06:30 Xiva temir yo‘l vokzaliga transfer, 15 daq.\n"
+                                    . "07:10 Tezyurar poyezdda Buxoroga jo‘nash.\n"
+                                    . "10:38 Buxoroga yetib kelish. Kutib olish va mehmonxonaga transfer, 30–40 daq. Yuklar mehmonxona qabulxonasiga topshiriladi (bo‘sh xonalar bo‘lsa, kelish bilan joylashish).\n"
+                                    . "12:00 Tushlik, erkin.\n"
+                                    . "14:00 «Shahriston» / shunga o‘xshash mehmonxonaga joylashish.\n"
+                                    . "15:00 Buxoroda ekskursiyalar:\n"
+                                    . "- «Poyi Kalon» majmuasi – «Kalon» minorasi va masjidi (XII–XV),\n"
+                                    . "- «Mir Arab» madrasasi (XVI) – faoliyat yuritayotgan diniy oliygoh,\n"
+                                    . "- «Mirzo Ulug‘bek» (XV) va «Abdulazizxon» (XVIII) madrasalari,\n"
+                                    . "- XVI asr savdo toqlari,\n"
+                                    . "- «Mag‘oki Attoriy» masjidi (XII) – shaharning eng qadimiy masjidlaridan biri.\n"
+                                    . "- Buxoroning jahonga mashhur qo‘g‘irchoqboz ustaxonasiga tashrif,\n"
+                                    . "- «Labi Hovuz» ansambli (XVI–XVII) – sun’iy hovuz atrofidagi eski shaharning markaziy qismi,\n"
+                                    . "- «Xo‘ja Nasriddin» haykali.\n"
+                                    . "19:00 «Nodir Devonbegi» madrasasida folklor konserti va Fashion show bilan kechki ovqat (qo‘shimcha to‘lov 25 $ / 1 kishi).\n"
+                                    . "Tungi sayr (xohlovchilar uchun).\n"
+                                    . "Buxoroda tunash.",
                             ],
                         ],
                     ],
                     [
                         'day' => 5,
-                        'time' => '09:30:00',
+                        'time' => null,
                         'image' => 'XT_content/transports/afrosiyob_train.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Bukhara Palaces & Afrosiyob Train to Samarkand (23.03.2027)',
-                                'description' => '09:30 Chor Minor Madrasa, Ark Fortress, 10th-century Samanid Mausoleum, and Sitorai Mokhi-Khosa Summer Palace. 15:00 Station transfer; 16:16 Afrosiyob high-speed train to Samarkand (arrives 18:05). Check-in at Sangzor Boutique Hotel.',
+                                'title' => 'Bukhara – Samarkand, 23.03.2027,',
+                                'description' => "07:00 – 09:00 Breakfast at the hotel.\n"
+                                    . "09:30 Continuation of the excursion:\n"
+                                    . "- Chor Minor Madrasa (17th c.) – madrasa with four minarets,\n"
+                                    . "- Ark Fortress – residence of the rulers of Bukhara (1st c. BC – 19th c.),\n"
+                                    . "- Samanid Mausoleum (10th c.) – the ruling dynasty of Bukhara in the 10th century\n"
+                                    . "- Sitorai Mokhi-Khosa Palace (19th–20th c.) – suburban residence of Bukhara's rulers.\n"
+                                    . "13:30 Lunch, on your own.\n"
+                                    . "15:00 Transfer to the railway station (30 min.)\n"
+                                    . "16:16 Departure to Samarkand via Afrosiyob high-speed train.\n"
+                                    . "18:05 Arrival in Samarkand. Meet-and-greet and transfer to Sangzor Boutique Hotel / similar.\n"
+                                    . "____ Dinner, on your own.\n"
+                                    . "Overnight in Samarkand.",
                             ],
                             'ru' => [
-                                'title' => 'Бухара и скоростной поезд «Афрасияб» в Самарканд (23.03.2027)',
-                                'description' => '09:30 Медресе Чор-Минор, крепость Арк, мавзолей Саманидов (X в.), загородный дворец Ситораи Мохи-Хоса. 15:00 Трансфер на вокзал, 16:16 скоростной поезд «Афрасияб» в Самарканд (прибытие 18:05), заселение в бутик-отель «Сангзор».',
+                                'title' => 'Бухара – Самарканд, 23.03.2027г.,',
+                                'description' => "07:00 – 09:00 Завтрак в гостинице.\n"
+                                    . "09:30 Продолжение экскурсии:\n"
+                                    . "- медресе «Чор минор» (XVII) – медресе с четырьмя минаретами,\n"
+                                    . "- Крепость “Арк” –, резиденция правителей Бухары (I д.н.э. – XIX),\n"
+                                    . "- Мавзолей «Саманидов» (X) – династия правителей Бухары в Х веке\n"
+                                    . "- дворец «Ситораи Мохи Хоса» (XIX – XX) – загородная резиденция правителей Бухары.\n"
+                                    . "13:30 Обед, свободное.\n"
+                                    . "15:00 Трансфер в ж/д вокзал (30 мин.)\n"
+                                    . "16:16 Отправление в г. Самарканд, скоростной поезд «Афрасияб».\n"
+                                    . "18:05 Прибытие в г. Самарканд. Встреча и трансфер в бутик гостиницу «Сангзор» / похожие.\n"
+                                    . "____ Ужин, свободное.\n"
+                                    . "Ночь в Самарканде.",
                             ],
                             'uz' => [
-                                'title' => 'Buxoro saroylari va Afrosiyobda Samarqandga safar (23.03.2027)',
-                                'description' => '09:30 Chor Minor madrasasi, Ark qal’asi, Somoniylar maqbarasi (X asr), Sitorai Mohi-Xosa saroyi. 15:00 Vokzalga transfer; 16:16 «Afrosiyob» tezyurar poyezdida Samarqandga jo‘nash (18:05 yetib kelish), «Sangzor» butik-mehmonxonasiga joylashish.',
+                                'title' => 'Buxoro – Samarqand, 23.03.2027-y.,',
+                                'description' => "07:00 – 09:00 Mehmonxonada nonushta.\n"
+                                    . "09:30 Ekskursiya davomi:\n"
+                                    . "- «Chor Minor» madrasasi (XVII) – to‘rt minorali madrasa,\n"
+                                    . "- “Ark” qal’asi – Buxoro hukmdorlari qarorgohi (mil. avv. I – XIX),\n"
+                                    . "- «Somoniylar» maqbarasi (X) – X asrda Buxoroni boshqargan sulola,\n"
+                                    . "- «Sitorai Mohi Xosa» saroyi (XIX–XX) – Buxoro hukmdorlarining shahar tashqarisidagi qarorgohi.\n"
+                                    . "13:30 Tushlik, erkin.\n"
+                                    . "15:00 Temir yo‘l vokzaliga transfer (30 daq.)\n"
+                                    . "16:16 «Afrosiyob» tezyurar poyezdida Samarqandga jo‘nash.\n"
+                                    . "18:05 Samarqandga yetib kelish. Kutib olish va «Sangzor» / shunga o‘xshash butik-mehmonxonaga transfer.\n"
+                                    . "____ Kechki ovqat, erkin.\n"
+                                    . "Samarqandda tunash.",
                             ],
                         ],
                     ],
                     [
                         'day' => 6,
-                        'time' => '09:30:00',
+                        'time' => null,
                         'image' => 'XT_content/national-dishes/samarkand_palov.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Samarkand Icons, Plov Masterclass & Registan Light Show (24.03.2027)',
-                                'description' => '09:30 Gur-e-Amir Mausoleum and Registan Square (Ulugh Beg, Sher-Dor & Tilya-Kori madrasas). 12:30 Lunch and legendary Samarkand Plov masterclass at Zargaron restaurant. 15:00 Bibi-Khanym Mosque, Siab Bazaar, and Ulugh Beg Observatory. 20:30 Evening light show at Registan Square.',
+                                'title' => 'Samarkand, 24.03.2027,',
+                                'description' => "07:00 – 09:00 Breakfast at the hotel.\n"
+                                    . "09:30 Excursions in Samarkand:\n"
+                                    . "- Gur-e-Amir Mausoleum (14th–15th c.), housing the tomb of Tamerlane and his relatives,\n"
+                                    . "- Registan Square (15th–17th c.) including Ulugh Beg, Tilya-Kori, and Sher-Dor Madrasas.\n"
+                                    . "12:30 Lunch and masterclass on preparing the legendary «Samarkand Plov» at Zargaron restaurant overlooking historical monuments.\n"
+                                    . "15:00 Continuation of the excursion:\n"
+                                    . "- Bibi-Khanym Mosque (14th c.), built in honor of Tamerlane's beloved wife,\n"
+                                    . "- Siab Bazaar – one of the oldest markets in the city,\n"
+                                    . "- Ulugh Beg Observatory (15th c.) – astronomer, scholar, ruler, and Tamerlane's beloved grandson,\n"
+                                    . "Free time.\n"
+                                    . "_____ Dinner, on your own.\n"
+                                    . "20:30 Light show at Registan Square.\n"
+                                    . "Overnight in Samarkand.",
                             ],
                             'ru' => [
-                                'title' => 'Самарканд: Регистан, мастер-класс плова и световое шоу (24.03.2027)',
-                                'description' => '09:30 Мавзолей Гур-Эмир и площадь Регистан (медресе Улугбека, Шер-Дор и Тилля-Кари). 12:30 Обед и мастер-класс легендарного Самаркандского плова в ресторане «Заргарон». 15:00 Мечеть Биби-Ханум, Сиабский базар и обсерватория Улугбека. 20:30 Световое шоу на площади Регистан.',
+                                'title' => 'Самарканд, 24.03.2027г.,',
+                                'description' => "07:00 – 09:00 Завтрак в гостинице.\n"
+                                    . "09:30 Экскурсии в Самарканде:\n"
+                                    . "- мавзолей Гур-Эмир (XIV-XV), в котором находится гробница Тамерлана и его родственников,\n"
+                                    . "- Площадь «Регистан» (XV-XVII) в который входят: медресе «Улугбек», медресе «Тиля-Кори», медресе «Шер-дор».\n"
+                                    . "12:30 Обед и мастер класс по приготовлению легендарного «Самаркандского плова» в ресторане «Заргарон» с видом на исторические объекты.\n"
+                                    . "15:00 Продолжение экскурсии:\n"
+                                    . "- мечет «Биби Ханум» (XIV), построенной в честь любимой жены Тамерлана,\n"
+                                    . "- рынок «Сияб» - один из древнейших рынков города,\n"
+                                    . "- обсерватория Улугбека (XV) – астроном, ученый, правитель и любимый внук Тамерлана,\n"
+                                    . "Свободное время.\n"
+                                    . "_____ Ужин, свободное.\n"
+                                    . "20:30 Посещение световое шоу на площади «Регистан».\n"
+                                    . "Ночь в Самарканде.",
                             ],
                             'uz' => [
-                                'title' => 'Samarqand: Registon, palov master-klassi va nur shousi (24.03.2027)',
-                                'description' => '09:30 Go‘ri Amir maqbarasi va Registon maydoni (Ulug‘bek, Sherdor, Tillakori madrasalari). 12:30 «Zargaron» restoranida tushlik va Samarqand palovi master-klassi. 15:00 Bibixonim masjidi, Siyob bozori va Ulug‘bek rasadxonasi. 20:30 Registon maydonida kechki nur shousi.',
+                                'title' => 'Samarqand, 24.03.2027-y.,',
+                                'description' => "07:00 – 09:00 Mehmonxonada nonushta.\n"
+                                    . "09:30 Samarqandda ekskursiyalar:\n"
+                                    . "- Go‘ri Amir maqbarasi (XIV–XV), Amir Temur va uning qarindoshlari dafn etilgan,\n"
+                                    . "- «Registon» maydoni (XV–XVII), uning tarkibiga «Ulug‘bek», «Tillakori», «Sherdor» madrasalari kiradi.\n"
+                                    . "12:30 Tarixiy obidalarga qaragan «Zargaron» restoranida tushlik va afsonaviy «Samarqand palovi»ni tayyorlash master-klassi.\n"
+                                    . "15:00 Ekskursiya davomi:\n"
+                                    . "- Amir Temurning suyukli rafiqasi sharafiga qurilgan «Bibixonim» masjidi (XIV),\n"
+                                    . "- «Siyob» bozori – shaharning eng qadimiy bozorlaridan biri,\n"
+                                    . "- Ulug‘bek rasadxonasi (XV) – astronom, olim, hukmdor va Amir Temurning suyukli nabirasi,\n"
+                                    . "Bo‘sh vaqt.\n"
+                                    . "_____ Kechki ovqat, erkin.\n"
+                                    . "20:30 «Registon» maydonidagi nur shousini tomosha qilish.\n"
+                                    . "Samarqandda tunash.",
                             ],
                         ],
                     ],
                     [
                         'day' => 7,
-                        'time' => '12:30:00',
+                        'time' => null,
                         'image' => 'XT_content/samarkand/photos/samarkand6.jpg',
                         'translations' => [
                             'en' => [
-                                'title' => 'Shah-i-Zinda, Konigil Paper Mill & Flight Home (25.03.2027)',
-                                'description' => 'Morning rest & 12:00 check-out. 12:30 Shah-i-Zinda necropolis ensemble. 15:30 Konigil 12th-century Samarkand mulberry paper mill (optional pottery masterclass $5–7). 18:30 Airport transfer. 21:15 Uzbekistan Airways flight from Samarkand to Moscow (23:30 arrival at Vnukovo).',
+                                'title' => 'Samarkand - Moscow, 25.03.2027,',
+                                'description' => "07:00 – 10:00 Breakfast at the hotel.\n"
+                                    . "Free time and rest at the hotel before the late flight.\n"
+                                    . "12:00 Hotel check-out.\n"
+                                    . "12:30 Continuation of the excursion:\n"
+                                    . "- Shah-i-Zinda Complex (14th–15th c.) – an ensemble of mausoleums of Samarkand nobility,\n"
+                                    . "14:00 Lunch, on your own.\n"
+                                    . "15:30 Visit to the Samarkand Paper Mill using 12th-century technologies in Konigil village (a scenic natural setting; pottery masterclass available upon request, $5–7 / 1 person).\n"
+                                    . "18:30 Transfer to the airport.\n"
+                                    . "21:15 Departure from Samarkand, Uzbekistan Airways.\n"
+                                    . "23:30 Arrival in Moscow, Vnukovo.",
                             ],
                             'ru' => [
-                                'title' => 'Шахи-Зинда, бумажная фабрика Конигил и вылет домой (25.03.2027)',
-                                'description' => 'Утренний отдых и выселение в 12:00. 12:30 Ансамбль мавзолеев Шахи-Зинда (XIV–XV вв.). 15:30 Фабрика самаркандской бумаги XII века в селе Конигил (по желанию мастер-класс керамики 5–7 $). 18:30 Трансфер в аэропорт. 21:15 Вылет в Москву (прилет во Внуково в 23:30).',
+                                'title' => 'Самарканд - Москва, 25.03.2027г.,',
+                                'description' => "07:00 – 10:00 Завтрак в гостинице.\n"
+                                    . "Свободное время и отдых в гостинице перед поздним вылетом.\n"
+                                    . "12:00 Выселение из гостиницы.\n"
+                                    . "12:30 Продолжение экскурсии:\n"
+                                    . "- комплекс «Шахи Зинда» (XIV-XV) – ансамбль мавзолеев самаркандской знати,\n"
+                                    . "14:00 Обед, свободное.\n"
+                                    . "15:30 Посещение Фабрики по изготовлению Самаркандской бумаги по технологиям XII века в селе «Конигил» (живописное место на природе, можно заказать мастер класс по керамике, 5-7 $ / 1 чел.).\n"
+                                    . "18:30 Трансфер в аэропорт.\n"
+                                    . "21:15 Вылет из Самарканда, Авиалинии Узбекистана.\n"
+                                    . "23:30 Прилет в Москву, Внуково.",
                             ],
                             'uz' => [
-                                'title' => 'Shohi Zinda, Konigil qog‘oz fabrikasi va qaytish (25.03.2027)',
-                                'description' => 'Ertalab dam olish va 12:00 da mehmonxonadan chiqish. 12:30 Shohi Zinda majmuasi (XIV–XV asrlar). 15:30 Konigil qishlog‘idagi XII asr Samarqand qog‘ozi fabrikasi (kulolchilik master-klassi $5–7). 18:30 Aeroportga transfer. 21:15 Moskvaga parvoz (23:30 Vnukovoga qo‘nish).',
+                                'title' => 'Samarqand – Moskva, 25.03.2027-y.,',
+                                'description' => "07:00 – 10:00 Mehmonxonada nonushta.\n"
+                                    . "Kechki parvoz oldidan bo‘sh vaqt va mehmonxonada dam olish.\n"
+                                    . "12:00 Mehmonxonadan chiqish.\n"
+                                    . "12:30 Ekskursiya davomi:\n"
+                                    . "- «Shohi Zinda» majmuasi (XIV–XV) – Samarqand zodagonlari maqbaralari ansambli,\n"
+                                    . "14:00 Tushlik, erkin.\n"
+                                    . "15:30 Konigil qishlog‘idagi XII asr texnologiyalari asosida Samarqand qog‘ozi ishlab chiqarish fabrikasiga tashrif (tabiat qo‘ynidagi go‘zal maskan; xohishga ko‘ra kulolchilik master-klassi buyurtma qilish mumkin, 5–7 $ / 1 kishi).\n"
+                                    . "18:30 Aeroportga transfer.\n"
+                                    . "21:15 Samarqanddan O‘zbekiston Havo Yo‘llari reysi bilan uchish.\n"
+                                    . "23:30 Moskva, Vnukovoga qo‘nish.",
                             ],
                         ],
                     ],
                 ],
             ],
         ];
-
-        foreach ($tours as $data) {
-            $existingTour = Tour::where('slug', $data['slug'])->first();
-            $attrs = [
-                'status' => 'active',
-                'category' => $data['category'] ?? 'cultural',
-                'cost'   => $data['cost'],
-                'max_group_size' => $data['max_group_size'] ?? null,
-                'single_supplement' => $data['single_supplement'] ?? null,
-                'pricing_tiers' => $data['pricing_tiers'] ?? null,
-            ];
-
-            if (!$existingTour) {
-                $minOrder = Tour::min('sort_order');
-                if ($minOrder !== null && $minOrder <= 1) {
-                    Tour::query()->increment('sort_order', 2 - $minOrder);
-                }
-                $attrs['sort_order'] = 1;
-            }
-
-            $tour = Tour::updateOrCreate(
-                ['slug' => $data['slug']],
-                $attrs
-            );
-
-            if (!empty($data['cities'])) {
-                $citySync = [];
-                foreach ($data['cities'] as $index => $citySlug) {
-                    $city = City::where('slug', $citySlug)->first();
-                    if ($city) {
-                        $citySync[$city->id] = ['order' => $index + 1];
-
-                        $hotels = Hotel::where('city_id', $city->id)
-                            ->pluck('id')
-                            ->unique();
-
-                        foreach ($hotels as $hotelId) {
-                            $tour->hotels()->syncWithoutDetaching($hotelId);
-                        }
-                    }
-                }
-                $tour->cities()->sync($citySync);
-            }
-
-            if (!empty($data['transports'])) {
-                $transportIds = [];
-                foreach ($data['transports'] as $slug) {
-                    $transport = Transport::where('slug', $slug)->first();
-                    if ($transport) {
-                        $transportIds[] = $transport->id;
-                    }
-                }
-                $tour->transports()->sync($transportIds);
-            }
-
-            foreach ($data['translations'] as $locale => $t) {
-                TourTranslation::updateOrCreate(
-                    ['tour_id' => $tour->id, 'locale' => $locale],
-                    [
-                        'title'            => $t['title'],
-                        'route'            => $t['route'] ?? '',
-                        'custom_transport' => $t['custom_transport'] ?? null,
-                        'duration'         => $t['duration'] ?? 1,
-                        'description'      => $t['description'] ?? '',
-                        'included'         => $t['included'] ?? [],
-                        'not_included'     => $t['not_included'] ?? [],
-                        'pricing_tiers'    => $t['pricing_tiers'] ?? ($defaultPricingTiers[$locale] ?? []),
-                    ]
-                );
-            }
-
-            if (!empty($data['images'])) {
-                Image::where('imageable_type', Tour::class)
-                    ->where('imageable_id', $tour->id)
-                    ->delete();
-
-                foreach ($data['images'] as $imgIdx => $imgPath) {
-                    $img = Image::create([
-                        'imageable_type' => Tour::class,
-                        'imageable_id'   => $tour->id,
-                        'path'           => $imgPath,
-                        'is_main'        => $imgIdx === 0,
-                        'order'          => $imgIdx + 1,
-                    ]);
-
-                    foreach (['en', 'ru', 'uz'] as $loc) {
-                        $img->translations()->create([
-                            'locale' => $loc,
-                            'alt'    => ($data['translations'][$loc]['title'] ?? $tour->slug) . ' #' . ($imgIdx + 1),
-                        ]);
-                    }
-                }
-            }
-
-            if (!empty($data['schedules'])) {
-                $existingScheduleIds = TourSchedule::where('tour_id', $tour->id)->pluck('id');
-                if ($existingScheduleIds->isNotEmpty()) {
-                    Image::where('imageable_type', TourSchedule::class)
-                        ->whereIn('imageable_id', $existingScheduleIds)
-                        ->delete();
-                    TourScheduleTranslation::whereIn('tour_schedule_id', $existingScheduleIds)->delete();
-                    TourSchedule::whereIn('id', $existingScheduleIds)->delete();
-                }
-
-                foreach ($data['schedules'] as $schedData) {
-                    $schedule = TourSchedule::create([
-                        'tour_id' => $tour->id,
-                        'day'     => $schedData['day'],
-                        'time'    => $schedData['time'] ?? null,
-                    ]);
-
-                    foreach ($schedData['translations'] as $loc => $st) {
-                        TourScheduleTranslation::create([
-                            'tour_schedule_id' => $schedule->id,
-                            'locale'           => $loc,
-                            'title'            => $st['title'],
-                            'description'      => $st['description'],
-                        ]);
-                    }
-
-                    if (!empty($schedData['image'])) {
-                        $sImg = Image::create([
-                            'imageable_type' => TourSchedule::class,
-                            'imageable_id'   => $schedule->id,
-                            'path'           => $schedData['image'],
-                            'is_main'        => true,
-                            'order'          => 1,
-                        ]);
-
-                        foreach (['en', 'ru', 'uz'] as $loc) {
-                            $sImg->translations()->create([
-                                'locale' => $loc,
-                                'alt'    => $schedData['translations'][$loc]['title'] ?? $tour->slug,
-                            ]);
-                        }
-                    }
-                }
-            }
-        }
     }
 }

@@ -16,6 +16,7 @@ interface BookingModalProps {
     subjectTitle: string;
     baseCost?: number | string | null;
     pricingTiers?: PricingTier[];
+    hidePricing?: boolean;
 }
 
 const copy = {
@@ -88,6 +89,7 @@ export default function BookingModal({
     subjectTitle,
     baseCost,
     pricingTiers = [],
+    hidePricing = false,
 }: BookingModalProps) {
     const t = copy[locale] || copy.en;
 
@@ -104,7 +106,7 @@ export default function BookingModal({
     const [confirmation, setConfirmation] = useState<{ reference: string; estimated_total?: string | number | null } | null>(null);
 
     const estimatedTotal = useMemo(() => {
-        if (inquiryType !== 'tour') return null;
+        if (hidePricing || inquiryType !== 'tour') return null;
         const totalGuests = adults + children;
         let unitPrice: number | null = null;
 
@@ -148,7 +150,7 @@ export default function BookingModal({
 
         if (unitPrice === null) return null;
         return Math.round((adults * unitPrice + children * unitPrice * 0.5) * 100) / 100;
-    }, [inquiryType, adults, children, pricingTiers, baseCost]);
+    }, [hidePricing, inquiryType, adults, children, pricingTiers, baseCost]);
 
     if (!isOpen) return null;
 
@@ -247,7 +249,7 @@ export default function BookingModal({
                             <div className="inline-block px-5 py-3 rounded-xl bg-navy text-gold font-mono font-bold text-lg tracking-wider">
                                 {t.referenceLabel}: {confirmation.reference}
                             </div>
-                            {confirmation.estimated_total !== null && confirmation.estimated_total !== undefined && (
+                            {!hidePricing && confirmation.estimated_total !== null && confirmation.estimated_total !== undefined && (
                                 <p className="text-sm font-semibold text-turquoise">
                                     {t.estimatedTotal}: ${Number(confirmation.estimated_total).toLocaleString()}
                                 </p>
@@ -381,7 +383,7 @@ export default function BookingModal({
                                 />
                             </div>
 
-                            {estimatedTotal !== null && (
+                            {!hidePricing && estimatedTotal !== null && (
                                 <div className="flex items-center justify-between p-4 rounded-xl bg-gold/10 border border-gold/30">
                                     <span className="text-xs font-bold uppercase tracking-wider text-navy">{t.estimatedTotal}</span>
                                     <span className="font-serif text-2xl font-bold text-turquoise">

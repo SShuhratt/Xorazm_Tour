@@ -49,8 +49,8 @@
         "group_size": "Размер группы",
         "price_per_person": "Цена за человека",
         "single_supplement": "Доплата за одноместное размещение: ${amount} с человека",
-        "price_includes": "В стоимость включено",
-        "price_not_includes": "В стоимость не включено",
+        "price_includes": "В стоимость включено:",
+        "price_not_includes": "В стоимость НЕ включено:",
         "transportation": "Транспорт",
         "custom_transport_info": "Способ передвижения"
     },

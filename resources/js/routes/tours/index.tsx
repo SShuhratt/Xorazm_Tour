@@ -66,8 +66,10 @@ function Index({ tours }: Props) {
                             { id: 'all', label: t('tours.filter_all') },
                             { id: 'cultural', label: t('tours.filter_cultural') },
                             { id: 'adventure', label: t('tours.filter_adventure') },
-                            { id: 'premium', label: t('tours.filter_premium') }
-                        ].map((cat) => {
+                            { id: 'premium', label: t('tours.filter_premium') },
+                        ]
+                            .filter((cat) => cat.id === 'all' || tours.some((tour) => getTourCategory(tour) === cat.id))
+                            .map((cat) => {
                             const isActive = activeCategory === cat.id;
                             return (
                                 <button
@@ -85,9 +87,15 @@ function Index({ tours }: Props) {
                         })}
                     </div>
 
-                    {/* Compact Architectural Tour Cards (2-col Mobile, 4-col Desktop) */}
+                    {/* Compact Architectural Tour Cards (2-col Mobile, centered 2-col or 4-col Desktop) */}
                     {filteredTours.length > 0 ? (
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+                        <div className={
+                            filteredTours.length === 1
+                                ? 'grid grid-cols-1 max-w-md mx-auto gap-4 sm:gap-6'
+                                : filteredTours.length === 2
+                                ? 'grid grid-cols-2 max-w-4xl mx-auto gap-3 sm:gap-5 lg:gap-6'
+                                : 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6'
+                        }>
                             {filteredTours.map((tour, index) => {
                                 const tr = tour.translations.find(trans => trans.locale === locale)
                                     || tour.translations.find(trans => trans.locale === 'en')
@@ -141,7 +149,7 @@ function Index({ tours }: Props) {
                                                     <div className="flex items-center gap-1 min-w-0">
                                                         <Clock className="w-3.5 h-3.5 text-gold shrink-0" />
                                                         <span className="truncate">
-                                                            {typeof tr.duration === 'string' && /[a-zA-Zа-яА-Я]/.test(tr.duration)
+                                                            {typeof tr.duration === 'string' && /[^\d\s]/.test(tr.duration)
                                                                 ? tr.duration
                                                                 : `${tr.duration} ${locale === 'ru' ? 'Дней' : locale === 'uz' ? 'Kun' : 'Days'}`}
                                                         </span>
@@ -158,20 +166,10 @@ function Index({ tours }: Props) {
                                                     </div>
                                                 </div>
 
-                                                <div className="pt-2 border-t border-gold/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                                                    <div className="text-turquoise text-[0.62rem] sm:text-[0.64rem] font-semibold tabular-nums whitespace-nowrap">
-                                                        {locale === 'ru' ? 'От' : locale === 'uz' ? 'Dan' : 'From'}{' '}
-                                                        <span className="font-serif text-[0.9rem] sm:text-[0.95rem] font-bold">
-                                                            ${tour.cost}
-                                                        </span>
-                                                        <span className="text-gray-500 text-[0.58rem] sm:text-[0.6rem] font-normal">
-                                                            {' '}/{locale === 'ru' ? 'чел' : locale === 'uz' ? 'kishi' : 'p'}
-                                                        </span>
-                                                    </div>
-
+                                                <div className="pt-2 border-t border-gold/10 flex justify-end">
                                                     <Link
                                                         href={`/${locale}/tours/${tour.slug}`}
-                                                        className="w-full sm:w-auto inline-flex items-center justify-center px-3 py-1.5 bg-turquoise text-white text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300 whitespace-nowrap"
+                                                        className="w-full inline-flex items-center justify-center px-3 py-1.5 sm:py-2 bg-turquoise text-white text-[0.6rem] sm:text-[0.65rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light hover:shadow-sm transition-all duration-300 whitespace-nowrap"
                                                     >
                                                         {locale === 'ru' ? 'Детали' : locale === 'uz' ? 'Batafsil' : 'Details'}
                                                     </Link>

@@ -56,7 +56,13 @@ function Home({ featuredTours, cities, festivals, hotels, locale }: Props) {
                             <p className="text-gray-600 text-sm sm:text-base">{t('home.destinations_sub')}</p>
                         </div>
 
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+                        <div className={
+                            featuredTours.length === 1
+                                ? 'grid grid-cols-1 max-w-md mx-auto gap-4 sm:gap-6'
+                                : featuredTours.length <= 2
+                                ? 'grid grid-cols-2 max-w-4xl mx-auto gap-3 sm:gap-5 lg:gap-6'
+                                : 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6'
+                        }>
                             {cities.map((city, idx) => {
                                 const cityT = city.translations.find(trans => trans.locale === locale) || city.translations[0];
                                 return (
@@ -114,7 +120,13 @@ function Home({ featuredTours, cities, festivals, hotels, locale }: Props) {
                             <p className="text-ivory/70 text-sm sm:text-base">{t('tours.subtitle')}</p>
                         </div>
 
-                        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6">
+                        <div className={
+                            featuredTours.length === 1
+                                ? 'grid grid-cols-1 max-w-md mx-auto gap-4 sm:gap-6'
+                                : featuredTours.length <= 2
+                                ? 'grid grid-cols-2 max-w-4xl mx-auto gap-3 sm:gap-5 lg:gap-6'
+                                : 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6'
+                        }>
                             {featuredTours.map((tour, idx) => {
                                 const tourT = tour.translations.find(trans => trans.locale === locale) || tour.translations[0];
                                 return (
@@ -156,22 +168,13 @@ function Home({ featuredTours, cities, festivals, hotels, locale }: Props) {
                                                         <div className="flex items-center gap-1.5 text-[0.62rem] sm:text-[0.64rem] text-gray-500 font-semibold tabular-nums">
                                                             <Clock className="w-3.5 h-3.5 text-gold shrink-0" />
                                                             <span>
-                                                                {typeof tourT.duration === 'string' && /[a-zA-Zа-яА-Я]/.test(tourT.duration)
+                                                                {typeof tourT.duration === 'string' && /[^\d\s]/.test(tourT.duration)
                                                                     ? tourT.duration
                                                                     : `${tourT.duration} ${t('home.days')}`}
                                                             </span>
                                                         </div>
-                                                        <div className="pt-2 border-t border-gold/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                                                            <div className="text-turquoise text-[0.62rem] sm:text-[0.64rem] font-semibold tabular-nums whitespace-nowrap">
-                                                                {locale === 'ru' ? 'От' : locale === 'uz' ? 'Dan' : 'From'}{' '}
-                                                                <span className="font-serif text-[0.9rem] sm:text-[0.95rem] font-bold">
-                                                                    ${tour.cost}
-                                                                </span>
-                                                                <span className="text-gray-500 text-[0.58rem] sm:text-[0.6rem] font-normal">
-                                                                    {' '}/{locale === 'ru' ? 'чел' : locale === 'uz' ? 'kishi' : 'p'}
-                                                                </span>
-                                                            </div>
-                                                            <div className="w-full sm:w-auto inline-flex items-center justify-center px-3 py-1.5 bg-turquoise text-white text-[0.58rem] sm:text-[0.6rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light transition-all duration-300 whitespace-nowrap">
+                                                        <div className="pt-2 border-t border-gold/10 flex justify-end">
+                                                            <div className="w-full inline-flex items-center justify-center px-3 py-1.5 sm:py-2 bg-turquoise text-white text-[0.6rem] sm:text-[0.65rem] font-bold uppercase tracking-wider rounded hover:bg-turquoise-light transition-all duration-300 whitespace-nowrap">
                                                                 {locale === 'ru' ? 'Детали' : locale === 'uz' ? 'Batafsil' : 'Details'}
                                                             </div>
                                                         </div>
