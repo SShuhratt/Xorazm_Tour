@@ -102,6 +102,10 @@ function Index({ tours }: Props) {
                                     || tour.translations[0];
                                 const category = getTourCategory(tour);
                                 const maxGroup = tour.max_group_size || (category === 'premium' ? 6 : category === 'adventure' ? 8 : 12);
+                                const formattedPeriod =
+                                    typeof tr.duration === 'string' && /[^\d\s]/.test(tr.duration)
+                                        ? tr.duration.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim()
+                                        : `${tr.duration} ${locale === 'ru' ? 'Дней' : locale === 'uz' ? 'Kun' : 'Days'}`;
                                 const carouselImages = tour.images
                                     ? tour.images.slice(0, 3)
                                     : (tour.main_image ? [tour.main_image] : []);
@@ -145,17 +149,15 @@ function Index({ tours }: Props) {
 
                                             <div className="space-y-2">
                                                 {/* Meta Parameter items */}
-                                                <div className="flex items-center justify-between gap-1.5 text-[0.62rem] sm:text-[0.64rem] text-gray-500 font-semibold tabular-nums">
-                                                    <div className="flex items-center gap-1 min-w-0">
-                                                        <Clock className="w-3.5 h-3.5 text-gold shrink-0" />
-                                                        <span className="truncate">
-                                                            {typeof tr.duration === 'string' && /[^\d\s]/.test(tr.duration)
-                                                                ? tr.duration
-                                                                : `${tr.duration} ${locale === 'ru' ? 'Дней' : locale === 'uz' ? 'Kun' : 'Days'}`}
+                                                <div className="flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-2 text-[0.6rem] sm:text-[0.68rem] text-gray-500 font-semibold tabular-nums">
+                                                    <div className="flex items-center gap-1 sm:gap-1.5 min-w-0">
+                                                        <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gold shrink-0" />
+                                                        <span className="leading-snug">
+                                                            {formattedPeriod}
                                                         </span>
                                                     </div>
-                                                    <div className="flex items-center gap-1 shrink-0">
-                                                        <Users className="w-3.5 h-3.5 text-gold shrink-0" />
+                                                    <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
+                                                        <Users className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-gold shrink-0" />
                                                         <span>
                                                             {locale === 'ru'
                                                                 ? `${maxGroup} чел`
